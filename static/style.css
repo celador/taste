@@ -280,6 +280,7 @@ details summary { display: inline-flex; align-items: center; min-height: 40px; c
 @media (min-width: 1000px) {
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
   .pick-side { position: sticky; top: 14px; }
+  .pick-side .act.sticky { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
   .option { min-height: 72px; }
   .act .btn { flex: none; }
   .rcols { grid-template-columns: minmax(0, 1fr) 460px; gap: 20px; }

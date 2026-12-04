@@ -171,6 +171,11 @@ test("on laptops 650 px tall, Lock in is on screen without scrolling once 3 are 
     await page.evaluate(() => window.scrollTo(0, 0));
     const lock = await box(page.locator("#lock"));
     expect(lock.y + lock.height, `${width}x${height}`).toBeLessThanOrEqual(height);
+    // The bar spans the options column exactly: its rule starts and ends with the option cards.
+    const col = await box(page.locator(".options"));
+    const rule = await box(page.locator(".pick-side .act"));
+    expect(Math.abs(rule.x - col.x), `${width}x${height} left edge`).toBeLessThanOrEqual(1);
+    expect(Math.abs(rule.x + rule.width - (col.x + col.width)), `${width}x${height} right edge`).toBeLessThanOrEqual(1);
     // ...and the last option can still be scrolled clear of the bar.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const last = await box(page.locator("[data-option-id]").last());
