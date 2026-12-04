@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Every document, every step, at phone and laptop widths: no sideways scroll, no broken layout, and on
-// the reveal no map line crossing a player's name, a pill or an option's text.
+// the reveal no map line crossing a player's name, a pill or an option's text, and at least 64 px for
+// the lines to fan out between the names and the options.
 // A round only covers 5 documents, so this walks all of them by seeding the saved round state.
 //   node scripts/sweep-docs.mjs [--base http://127.0.0.1:4780] [--widths 390,1280]
 // Headless Chromium only. YouTube is blocked so no video loads.
@@ -52,7 +53,15 @@ for (const width of widths) {
             }
           }
         }
+        // The curved part of each line: from where it leaves the name's row to the option's node.
+        const band = Math.min(
+          ...paths.map((p) => {
+            const m = p.getAttribute("d").match(/H([\d.]+) C.* ([\d.]+),[\d.]+$/);
+            return +m[2] - +m[1];
+          }),
+        );
         return {
+          band,
           step: document.querySelector("#app")?.dataset.step,
           doc: document.querySelector("#app")?.dataset.docId,
           over: document.documentElement.scrollWidth - window.innerWidth,
@@ -67,6 +76,7 @@ for (const width of widths) {
       if (r.step !== want || r.doc !== d.id) problems.push(`${width} ${d.id} ${step}: did not render (got ${r.step} ${r.doc})`);
       if (step === "reveal" && r.paths !== 9) problems.push(`${width} ${d.id} reveal: ${r.paths} map lines, expected 9`);
       if (r.crossings.length) problems.push(`${width} ${d.id} reveal: lines cross labels: ${r.crossings.join(", ")}`);
+      if (step === "reveal" && r.band < 64) problems.push(`${width} ${d.id} reveal: lines have ${r.band.toFixed(1)}px to fan out, need 64`);
       if (r.over > 0) problems.push(`${width} ${d.id} ${step}: ${r.over}px sideways scroll`);
       if (step === "reveal" && !r.credit) problems.push(`${width} ${d.id} reveal: no credit link`);
     }

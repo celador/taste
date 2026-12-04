@@ -93,6 +93,92 @@ test("map lines never cross a name, a pill or an option's text, and redraw on re
   expect((await check()).bad).toEqual([]);
 });
 
+// The curved part of each map line (from where it leaves the name's row to the option's node) needs
+// room to fan out, or the 9 lines merge into one trunk and you can't follow your own picks.
+const curveBand = (page) =>
+  page.evaluate(() =>
+    Math.min(
+      ...[...document.querySelectorAll("svg.lines path")].map((p) => {
+        const m = p.getAttribute("d").match(/H([\d.]+) C.* ([\d.]+),[\d.]+$/);
+        return +m[2] - +m[1];
+      }),
+    ),
+  );
+
+test("on a 390 px phone the map's lines get at least 64 px to fan out to their options", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone layout");
+  await startFresh(page);
+  await playDoc(page, game, true);
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => curveBand(page)).toBeGreaterThanOrEqual(64);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect.poll(() => curveBand(page)).toBeGreaterThanOrEqual(64);
+});
+
+// Seed a round that is one click from the score card (5 docs played, the 5th on its reveal).
+async function toScoreCard(page) {
+  await page.goto("/");
+  await page.evaluate((g) => {
+    const docs = g.docs.slice(0, 5);
+    const picks = Object.fromEntries(docs.map((d, i) => [d.id, i % 2 ? d.claude.opus.picks : d.claude.sonnet.picks]));
+    const history = docs.slice(0, 4).map((d) => ({ id: d.id, type_label: d.type_label, caught: picks[d.id].includes(d.answer) }));
+    const round = { ids: docs.map((d) => d.id), idx: 4, step: "reveal", picks, order: Object.fromEntries(docs.map((d) => [d.id, d.options.map((o) => o.id)])) };
+    localStorage.setItem("taste:v1", JSON.stringify({ seen: docs.map((d) => d.id), history, rounds: 0, posted: docs.map((d) => d.id), round }));
+  }, game);
+  await page.goto("/");
+  await page.locator("#next").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-step", "done");
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test("score card: You, Sonnet and Opus line up in columns across the document rows", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "wide layouts");
+  await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
+  for (const width of [800, 1000, 1100, 1279, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await toScoreCard(page);
+    const xs = await page.evaluate(() =>
+      ["you", "sonnet", "opus"].map((k) => [...document.querySelectorAll(`.doc-row .pp[data-who="${k}"]`)].map((e) => Math.round(e.getBoundingClientRect().left))),
+    );
+    const spill = await page.evaluate(() => {
+      const card = document.querySelector(".rows-card");
+      const inner = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
+      return Math.max(...[...document.querySelectorAll(".doc-row .pp")].map((e) => Math.max(...[...e.children].map((c) => c.getBoundingClientRect().right)))) - inner;
+    });
+    expect(spill, `at ${width}px a pill runs past the card's padding edge`).toBeLessThanOrEqual(0);
+    for (const col of xs) {
+      expect(col).toHaveLength(5);
+      expect(Math.max(...col) - Math.min(...col), `at ${width}px: ${JSON.stringify(xs)}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("score card ends on one action: Play another round, no second button", async ({ page }) => {
+  await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
+  await toScoreCard(page);
+  await expect(page.locator("#again")).toBeVisible();
+  await expect(page.locator(".score-card .btn.ghost")).toHaveCount(0);
+});
+
+test("on laptops 650 px tall, Lock in is on screen without scrolling once 3 are picked", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "wide layout");
+  for (const [width, height] of [[1280, 650], [1366, 650], [1100, 700]]) {
+    await page.setViewportSize({ width, height });
+    await startFresh(page);
+    await expect(page.locator("#app")).toHaveAttribute("data-step", "pick");
+    const ids = await page.locator("[data-option-id]").evaluateAll((els) => els.slice(0, 3).map((e) => e.dataset.optionId));
+    for (const id of ids) await page.locator(`[data-option-id="${id}"]`).click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const lock = await box(page.locator("#lock"));
+    expect(lock.y + lock.height, `${width}x${height}`).toBeLessThanOrEqual(height);
+    // ...and the last option can still be scrolled clear of the bar.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = await box(page.locator("[data-option-id]").last());
+    const bar = await box(page.locator("#lock").locator("xpath=.."));
+    expect(last.y + last.height, `${width}x${height}`).toBeLessThanOrEqual(bar.y);
+  }
+});
+
 test("each map row says who picked it for screen readers; the drawing is hidden from them", async ({ page }) => {
   await startFresh(page);
   await playDoc(page, game, true);

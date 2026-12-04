@@ -144,7 +144,7 @@ function pickSide(r, doc, wide) {
   const lock = `<button class="btn primary" id="lock" type="button"${picks.length === game.pick_count ? "" : " disabled"}>Lock in</button>`;
   return wide
     ? `<ul class="options">${optionList(r, doc)}</ul>
-<div class="act"><p class="act-text">${count}. <span class="hint">${hint}</span></p>${lock}</div>`
+<div class="act sticky"><p class="act-text">${count}. <span class="hint">${hint}</span></p>${lock}</div>`
     : `<p class="again"><button type="button" class="link-btn" id="to-read">Read the document again</button></p>
 <p class="hint">${hint}</p>
 <ul class="options">${optionList(r, doc)}</ul>
@@ -260,8 +260,7 @@ ${watch}
 <section class="card sec"><h2>By document type, all rounds</h2>
 <ul class="tally">${tallyRows}</ul></section>
 </div>
-<div class="act"><button class="btn primary" id="again" type="button">Play another round</button>
-<a class="btn ghost" href="/how/">How we measured</a></div>
+<div class="act"><button class="btn primary" id="again" type="button">Play another round</button></div>
 </section>`;
 }
 
