@@ -250,7 +250,7 @@ function scoreCard(r) {
 <div class="score-cols">
 <section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
 <section class="card sec share">
-<h2>Paste it in the thread</h2>
+<h2>Your score, ready to paste</h2>
 <pre id="share-text">${esc(shareText(score, game.tagline))}</pre>
 <div class="share-act"><button class="btn primary" id="copy" type="button">Copy your score</button><span class="copied" aria-live="polite"></span></div>
 </section>
