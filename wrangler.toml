@@ -33,4 +33,4 @@ namespace_id = "7101"
 simple = { limit = 20, period = 60 }
 
 [observability]
-enabled = true
+enabled = false

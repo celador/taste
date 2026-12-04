@@ -1,0 +1,122 @@
+import { describe, it, expect, beforeAll } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const tmp = () => mkdtempSync(join(process.env.TMPDIR || tmpdir(), "taste-build-"));
+const build = (args) =>
+  spawnSync(process.execPath, ["scripts/build.mjs", ...args], { cwd: root, encoding: "utf8" });
+
+describe("production build", () => {
+  it("refuses fixture data", () => {
+    const out = tmp();
+    const r = build(["--data", "fixtures", "--mode", "prod", "--out", out]);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/fixture/i);
+    expect(existsSync(join(out, "index.html"))).toBe(false);
+  });
+
+  it("refuses data that fails the checks", () => {
+    const data = tmp();
+    cpSync(join(root, "fixtures"), data, { recursive: true });
+    const g = JSON.parse(readFileSync(join(data, "game.json")));
+    g.docs[0].options.pop();
+    writeFileSync(join(data, "game.json"), JSON.stringify(g));
+    const r = build(["--data", data, "--mode", "dev", "--out", tmp()]);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/E107.*8 options/);
+  });
+});
+
+describe("dev build from fixtures", () => {
+  let out;
+  const page = (p) => readFileSync(join(out, p), "utf8");
+  beforeAll(() => {
+    out = tmp();
+    const r = build(["--data", "fixtures", "--mode", "dev", "--out", out]);
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+  });
+
+  it("writes every page", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html", "data/game.json",
+      "static/client/app.js", "static/lib/game.js", "static/style.css", "static/og.png", "_headers"]) {
+      expect(existsSync(join(out, p)), p).toBe(true);
+    }
+  });
+
+  it("ships documents as HTML, not markdown", () => {
+    const g = JSON.parse(page("data/game.json"));
+    expect(g.docs[0].body_md).toBeUndefined();
+    expect(g.docs[0].body_html).toMatch(/<h2[^>]*>Ledgerly Tax Estimates/);
+    expect(g.docs[0].body_html).toMatch(/<div class="table-wrap"><table>/);
+  });
+
+  it("shows the fixture banner", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html"]) expect(page(p)).toMatch(/class="fixture-banner"/);
+  });
+
+  it("never shows the name alone in a title or heading", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html"]) {
+      const html = page(p);
+      const title = /<title>([^<]*)<\/title>/.exec(html)[1];
+      const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1].replace(/<[^>]+>/g, "");
+      for (const t of [title, h1]) {
+        expect(t.trim()).not.toBe("Taste");
+        expect(t).toMatch(/Taste/);
+      }
+    }
+    expect(page("index.html")).toMatch(/<title>Taste: 5 PM docs\. Can you out-judge Claude\?<\/title>/);
+  });
+
+  it("has link previews on every page", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html"]) {
+      const html = page(p);
+      expect(html).toMatch(/<meta property="og:title" content="[^"]+">/);
+      expect(html).toMatch(/<meta property="og:description" content="[^"]+">/);
+      expect(html).toMatch(/<meta property="og:image" content="https:\/\/taste\.elier\.ai\/static\/og\.png">/);
+    }
+  });
+
+  it("carries the credit line, link and disclaimer on every page", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html"]) {
+      const html = page(p);
+      expect(html).toMatch(/<a href="https:\/\/www\.news\.aakashg\.com"[^>]*>From The Growth Podcast with Aakash Gupta<\/a>/);
+      expect(html).toMatch(/Not affiliated with or endorsed by the podcast, its guests or Anthropic/);
+    }
+  });
+
+  it("never prints a workers.dev address", () => {
+    for (const p of ["index.html", "how/index.html", "pain/index.html", "static/client/app.js"]) {
+      expect(page(p)).not.toMatch(/workers\.dev/);
+    }
+  });
+
+  it("/how/ wires the numbers, the model versions, all five limits and the repo", () => {
+    const html = page("how/index.html");
+    expect(html).toMatch(/fixture-sonnet-version/);
+    expect(html).toMatch(/fixture-opus-version/);
+    expect(html).toMatch(/37\.5%/); // chance for pick 3
+    expect(html).toMatch(/56%/);
+    expect(html).toMatch(/59%/);
+    expect(html).toMatch(/22 of 23/);
+    expect(html).toMatch(/71%/);
+    expect(html).toMatch(/90%/);
+    expect(html).toMatch(/6\.7 points/);
+    expect((html.match(/<li class="limit">/g) || []).length).toBe(5);
+    expect(html).toMatch(/href="https:\/\/github\.com\/celador\/taste"/);
+    expect(html).not.toMatch(/undefined|NaN/);
+  });
+
+  it("/pain/ has the shift chart, ranked themes, episode ideas with clips", () => {
+    const html = page("pain/index.html");
+    expect(html).toMatch(/<svg[^>]*class="shift-chart"/);
+    const ranks = [...html.matchAll(/data-rank="(\d+)"/g)].map((m) => +m[1]);
+    expect(ranks).toEqual([1, 2, 3, 4, 5, 6]);
+    expect((html.match(/class="idea"/g) || []).length).toBe(3);
+    expect(html).toMatch(/a guest on the show, said/i);
+    expect(html).not.toMatch(/undefined|NaN/);
+  });
+});
