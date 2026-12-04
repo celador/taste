@@ -4,6 +4,15 @@ Spec: the approved mockup `~/Documents/Taste/designs/10-combined-light.html` and
 `~/.hermes/cos/taste/taste.md`. Re-skin plus two layout changes. Rules, data, scoring, share text,
 count API, numbers and copy claims stay as they are. Nothing from `designs/ref/` enters the repo.
 
+## Decisions added 2026-12-04 (John)
+- Name: **The Taste Game** everywhere it is shown (titles, OG/Twitter, header label, footer, OG image,
+  share text first line via `descriptor()`, README, package.json, GitHub description). Domain, repo,
+  Worker, D1, localStorage keys and paths keep "taste". Test: no title or share text starts "Taste:".
+- First document: **E009**, changed at the source (`pain-index/scripts/taste_export.py`), export
+  re-run and checked, `export/` copied verbatim, `map-export`. `/how/` gets one data-generated
+  disclosure sentence about the shared first document and how Sonnet and Opus did on it.
+- Intro headline is "5 PM docs. <mark>{tagline}</mark>"; the page title keeps the name in front.
+
 ## Logic that changes (test-first, `src/lib/reveal.js`, `test/reveal.test.js`)
 - `revealHeadline(hits, models)`: the four cases from the mockup's `head` code →
   `{ lead: "You caught it." | "You missed it.", mark: "<names> missed it." | "<names> caught it." | "So did Claude." }`.
@@ -15,7 +24,7 @@ count API, numbers and copy claims stay as they are. Nothing from `designs/ref/`
 - Contrast test (`test/contrast.test.js`): every text/background pair in `static/style.css` ≥ 4.5:1.
 
 ## Markup / style
-- Shell: 6 px red bar, red spaced-caps label "Taste / PM docs vs Claude" + nav, Oswald headline with
+- Shell: 6 px red bar, red spaced-caps label "The Taste Game / PM docs vs Claude" + nav, Oswald headline with
   yellow `<mark>`, white 14 px cards with 1 px line, ink buttons. Light only (`color-scheme: light`).
 - Fonts: Inter (variable, 400–800) and Oswald 700, latin woff2 self-hosted in `static/fonts/` with
   OFL licences; both preloaded; `font-display: swap` plus size-matched local fallbacks.
