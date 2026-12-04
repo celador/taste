@@ -58,17 +58,23 @@ describe("dev build from fixtures", () => {
     for (const p of ["index.html", "how/index.html", "pain/index.html"]) expect(page(p)).toMatch(/class="fixture-banner"/);
   });
 
-  it("never shows the name alone in a title or heading", () => {
+  it("names the product The Taste Game in every title, preview and header, never a bare 'Taste:'", () => {
     for (const p of ["index.html", "how/index.html", "pain/index.html"]) {
       const html = page(p);
       const title = /<title>([^<]*)<\/title>/.exec(html)[1];
-      const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1].replace(/<[^>]+>/g, "");
-      for (const t of [title, h1]) {
-        expect(t.trim()).not.toBe("Taste");
-        expect(t).toMatch(/Taste/);
+      const og = /<meta property="og:title" content="([^"]*)">/.exec(html)[1];
+      const tw = /<meta name="twitter:title" content="([^"]*)">/.exec(html)?.[1];
+      for (const t of [title, og, tw]) {
+        expect(t, p).toMatch(/^The Taste Game: /);
+        expect(t, p).not.toMatch(/^Taste:/);
       }
+      expect(html).toMatch(/<header[^>]*>[\s\S]*The Taste Game[\s\S]*<\/header>/);
+      expect(/<footer[^>]*>[\s\S]*<\/footer>/.exec(html)[0]).toMatch(/The Taste Game/);
+      expect(html).not.toMatch(/>Taste</);
     }
-    expect(page("index.html")).toMatch(/<title>Taste: 5 PM docs\. Can you out-judge Claude\?<\/title>/);
+    expect(page("index.html")).toMatch(/<title>The Taste Game: 5 PM docs\. Can you out-judge Claude\?<\/title>/);
+    expect(page("how/index.html")).toMatch(/<title>The Taste Game: how we measured Claude against the show&#39;s guests<\/title>/);
+    expect(page("pain/index.html")).toMatch(/<title>The Taste Game: the Pain Index\. What \d+ episodes of the show say hurts<\/title>/);
   });
 
   it("has link previews on every page", () => {

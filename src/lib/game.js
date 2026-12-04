@@ -1,5 +1,5 @@
 // Pure game logic, shared by the browser app and the tests.
-import { ROUND_SIZE, SITE_URL, modelName } from "./config.js";
+import { NAME, ROUND_SIZE, SITE_URL, modelName } from "./config.js";
 
 export const isCaught = (doc, picks) => picks.includes(doc.answer);
 
@@ -54,7 +54,7 @@ export function togglePick(picks, id, max) {
   return picks;
 }
 
-export const descriptor = (n, tagline) => `Taste: ${n} PM docs. ${tagline}`;
+export const descriptor = (n, tagline) => `${NAME}: ${n} PM docs. ${tagline}`;
 
 export function scoreLine(score, who) {
   const parts = [`${who} caught ${score.player} of ${score.total}.`];

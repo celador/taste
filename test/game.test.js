@@ -125,8 +125,13 @@ describe("togglePick", () => {
 });
 
 describe("text", () => {
-  it("never shows the name alone", () => {
-    expect(descriptor(5, "Can you out-judge Claude?")).toBe("Taste: 5 PM docs. Can you out-judge Claude?");
+  it("never shows the name alone, and uses the full name", () => {
+    expect(descriptor(5, "Can you out-judge Claude?")).toBe("The Taste Game: 5 PM docs. Can you out-judge Claude?");
+  });
+
+  it("never starts the share text with a bare 'Taste:'", () => {
+    const s = { player: 0, total: 5, models: {}, perDoc: [] };
+    expect(shareText(s, "Can you out-judge Claude?")).not.toMatch(/^Taste:/);
   });
 
   it("writes the score line", () => {
@@ -141,7 +146,7 @@ describe("text", () => {
       perDoc: [true, false, true, true, false].map((caught, i) => ({ id: `E${i}`, caught })),
     };
     expect(shareText(s, "Can you out-judge Claude?")).toBe(
-      "Taste: 5 PM docs. Can you out-judge Claude?\n" +
+      "The Taste Game: 5 PM docs. Can you out-judge Claude?\n" +
       "🟩🟥🟩🟩🟥\n" +
       "I caught 3 of 5. Claude Sonnet caught 4. Claude Opus caught 3.\n" +
       "https://taste.elier.ai",

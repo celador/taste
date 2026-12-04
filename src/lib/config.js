@@ -4,6 +4,8 @@ export const HOST = "taste.elier.ai";
 export const SITE_URL = `https://${HOST}`;
 export const LEGACY_HOSTS = [];
 
+export const NAME = "The Taste Game";
+
 export const REPO_URL = "https://github.com/celador/taste";
 export const PODCAST_NAME = "The Growth Podcast with Aakash Gupta";
 export const PODCAST_URL = "https://www.news.aakashg.com";

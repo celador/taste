@@ -1,6 +1,6 @@
 // HTML for every page. Pure functions of the data; the build writes their output to dist/.
 import { marked } from "marked";
-import { SITE_URL, REPO_URL, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, modelName } from "../lib/config.js";
+import { NAME, SITE_URL, REPO_URL, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, modelName } from "../lib/config.js";
 import { descriptor } from "../lib/game.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 
@@ -42,16 +42,19 @@ function layout({ path, title, description, body, fixture, scripts = "" }) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE_URL}/static/og.png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-${fixture ? '<div class="fixture-banner" role="note">FIXTURE DATA: made-up options, picks and scores. Not for release.</div>\n' : ""}<header class="site-head"><a class="brand" href="/">Taste<span class="brand-sub">: PM docs vs Claude</span></a><nav>${nav}</nav></header>
+${fixture ? '<div class="fixture-banner" role="note">FIXTURE DATA: made-up options, picks and scores. Not for release.</div>\n' : ""}<header class="site-head"><a class="brand" href="/">${NAME}<span class="brand-sub">: PM docs vs Claude</span></a><nav>${nav}</nav></header>
 <main id="main">
 ${body}
 </main>
 <footer class="site-foot">
-<p class="credit">${CREDIT}. Quotes are a guest's own words, linked to the moment they said them.</p>
+<p class="credit"><b>${NAME}</b> | ${CREDIT}. Quotes are a guest's own words, linked to the moment they said them.</p>
 <p>Not affiliated with or endorsed by the podcast, its guests or Anthropic.</p>
 <p>No sign-up, no cookies. Your progress stays in this browser. <a href="${REPO_URL}">Code and data</a></p>
 </footer>
@@ -126,7 +129,7 @@ export function howPage(game, how, { fixture }) {
   const gain = how.principles_gain_ci95_points
     ? `${how.principles_gain_points} points (95% range ${signed(how.principles_gain_ci95_points[0])} to ${signed(how.principles_gain_ci95_points[1])})`
     : `${how.principles_gain_points} points`;
-  const title = "Taste: how we measured Claude against the show's guests";
+  const title = `${NAME}: how we measured Claude against the show's guests`;
   const body = `<article class="prose">
 <h1>${esc(title)}</h1>
 <p class="lede">Every number on this page comes from a file in <a href="${REPO_URL}">the public repo</a>.</p>
@@ -164,7 +167,7 @@ ${leakLine}
   return layout({
     path: "/how/",
     title,
-    description: `How Taste measures Claude Sonnet and Opus against points made by guests on The Growth Podcast: the game, the open-ended test, the limits.`,
+    description: `How ${NAME} measures Claude Sonnet and Opus against points made by guests on The Growth Podcast: the game, the open-ended test, the limits.`,
     body,
     fixture,
   });
@@ -235,7 +238,7 @@ ${quoteList(t.quotes)}
 </li>`;
     })
     .join("\n");
-  const title = `Taste: the Pain Index. What ${pain.n_episodes} episodes of the show say hurts`;
+  const title = `${NAME}: the Pain Index. What ${pain.n_episodes} episodes of the show say hurts`;
   const body = `<article class="prose wide">
 <h1>${esc(title)}</h1>
 <p class="lede">${pain.n_pains.toLocaleString("en-US")} pains described across ${pain.n_episodes} episodes of ${esc(PODCAST_NAME)}, ${esc(pain.span)}, grouped into ${themes.length} themes.</p>
