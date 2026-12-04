@@ -214,14 +214,14 @@ ${quoteList(t.quotes)}
 <h2>How the pains shifted</h2>
 ${shiftChart(pain)}
 
-<h2>Episode ideas: pains the show hasn't answered yet</h2>
-<ol class="ideas">
-${ideas}
-</ol>
-
 <h2>The ranked themes</h2>
 <ol class="themes">
 ${themeItems}
+</ol>
+
+<h2>Episode ideas: pains the show hasn't answered yet</h2>
+<ol class="ideas">
+${ideas}
 </ol>
 </article>`;
   return layout({

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Local dev server: runs the real Worker (src/worker.js) in Node with a static-assets shim over
 // dist/ and an in-memory node:sqlite D1. No wrangler needed.
-//   node scripts/serve.mjs [--port 8788] [--counts on|off] [--dir dist]
+//   node scripts/serve.mjs [--port 4780] [--counts on|off] [--dir dist]
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -14,7 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
-const port = Number(args.port || 8788);
+const port = Number(args.port || 4780);
 const db = sqliteD1(":memory:");
 db.exec(readFileSync(resolve(root, "migrations/0001_doc_counts.sql"), "utf8"));
 const env = { ASSETS: staticAssets(resolve(root, args.dir || "dist")), DB: db, COUNTS: args.counts || "on" };

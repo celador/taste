@@ -174,6 +174,8 @@ function revealScreen(r, doc) {
 <p class="answer">${text(doc.answer)}</p>
 <p class="explain">${esc(doc.explain)}</p>
 </section>
+<ul class="scoreboard" style="--n:${models.length + 1}">${board}</ul>
+${players}
 <figure class="guest-quote">
 <figcaption>${esc(doc.guest)}, a guest on the show, said:</figcaption>
 <blockquote><p>${esc(doc.quote)}</p></blockquote>
@@ -181,8 +183,6 @@ function revealScreen(r, doc) {
 </figure>
 ${clipBlock(doc)}
 ${credit}
-<ul class="scoreboard">${board}</ul>
-${players}
 <div class="picks-compare">${list("You picked", picks)}${models.map((m) => list(`${modelName(m)} picked`, doc.claude[m].picks)).join("")}</div>
 <div class="actions"><button class="btn primary" id="next" type="button">${last ? "See your score" : "Next document"}</button></div>`;
 }
