@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash, webcrypto } from "node:crypto";
 import {
-  MIN_DOCS, compareRows, buildBoard, claudeRows, headline, cleanName, scorePicks, answerKey, needed, neededText,
+  MIN_DOCS, compareRows, buildBoard, claudeRows, headline, cleanInitials, BLOCKED_INITIALS, scorePicks, answerKey, needed, neededText,
   rankLine, pct, newToken, hashToken, TOKEN_RE,
 } from "../src/lib/board.js";
 import { roundHits, shareText, scoreRound } from "../src/lib/game.js";
@@ -107,27 +107,18 @@ describe("scoring picks on the server", () => {
   });
 });
 
-describe("display names", () => {
-  it("2-24 characters of letters, digits, _, - and spaces; trimmed and collapsed", () => {
-    expect(cleanName("  ada   lovelace  ")).toEqual({ ok: true, name: "ada lovelace", key: "ada lovelace" });
-    expect(cleanName("John-A_Nelson 2")).toMatchObject({ ok: true, key: "john-a_nelson 2" });
-    expect(cleanName("Zoë Ñandú")).toMatchObject({ ok: true });
-    expect(cleanName("ab").ok).toBe(true);
-    expect(cleanName("tab\there").name).toBe("tab here");
-    expect(cleanName("x".repeat(24)).ok).toBe(true);
-    for (const bad of ["a", "", "   ", "x".repeat(25), "a.b", "a@b", "<script>", "🙂🙂", "zero\u200bwidth"]) {
-      expect(cleanName(bad).ok, bad).toBe(false);
+describe("initials", () => {
+  it("exactly 3 letters A-Z, upper-cased", () => {
+    expect(cleanInitials("jan")).toEqual({ ok: true, initials: "JAN" });
+    expect(cleanInitials(" Zed ")).toEqual({ ok: true, initials: "ZED" });
+    for (const bad of ["", "AB", "ABCD", "A1C", "A C", "ÀBC", "Ñan", "A-B", null, undefined, 123]) {
+      expect(cleanInitials(bad), String(bad)).toEqual({ ok: false, error: "Enter 3 letters, A to Z." });
     }
   });
-  it("blocks a basic list of slurs and swears, with digit swaps, without catching ordinary names", () => {
-    for (const bad of ["fuck", "F_U_C_K", "sh1t", "big dick", "b1tch", "Nazi", "puta madre"]) expect(cleanName(bad).ok, bad).toBe(false);
-    for (const ok of ["Hancock", "grapefruit", "Kshitij", "therapist", "Dickens", "Scott", "computable", "Vergara", "spicy"]) {
-      expect(cleanName(ok).ok, ok).toBe(true);
-    }
-  });
-  it("Claude's names are reserved", () => {
-    expect(cleanName("Claude Opus")).toEqual({ ok: false, error: "That name is taken." });
-    expect(cleanName("not_claude")).toMatchObject({ ok: false });
+  it("a small blocklist of offensive combinations", () => {
+    for (const bad of ["ASS", "fuk", "KKK", "NIG", "CUM", "FAG", "WTF"]) expect(cleanInitials(bad).ok, bad).toBe(false);
+    for (const ok of ["JAN", "AAA", "SAM", "BOB", "KAT", "JFK", "ABC", "PTA"]) expect(cleanInitials(ok).ok, ok).toBe(true);
+    expect([...BLOCKED_INITIALS].every((x) => /^[A-Z]{3}$/.test(x))).toBe(true);
   });
 });
 

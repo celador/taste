@@ -83,8 +83,8 @@ async function answerMany(n, caughtEvery = 1) {
 }
 
 // A joined player who answers `docs` live, 20 s apart; catch[i] says whether doc i is caught.
-async function playLive(tok, name, catches) {
-  expect((await join({ token: tok, name })).status).toBe(201);
+async function playLive(tok, initials, catches) {
+  expect((await join({ token: tok, initials })).status).toBe(201);
   for (let i = 0; i < catches.length; i++) {
     clock += 20_000;
     const r = await answer({ doc: game.docs[i].id, picks: pk(game.docs[i].id, catches[i]), token: tok });
@@ -167,15 +167,16 @@ describe("count endpoint", () => {
 });
 
 describe("joining the leaderboard", () => {
-  it("stores only sha256(token), the name and created_at: no token, no IP, no cookie", async () => {
+  it("stores only sha256(token), the initials and created_at: no token, no IP, no cookie", async () => {
     const tok = token();
-    const r = await join({ token: tok, name: "  ada   lovelace " });
+    const r = await join({ token: tok, initials: " ada " });
     expect(r.status).toBe(201);
     expect(r.headers.get("set-cookie")).toBeNull();
-    expect(await r.json()).toMatchObject({ name: "ada lovelace", joined: true, answered: 0, caught: 0 });
+    expect(await r.json()).toMatchObject({ initials: "ADA", joined: true, answered: 0, caught: 0 });
     const cols = env.DB.raw.prepare("PRAGMA table_info(players)").all().map((c) => c.name);
-    expect(cols.sort()).toEqual(["created_at", "id", "name", "name_key", "token_hash"]);
+    expect(cols.sort()).toEqual(["created_at", "id", "name", "token_hash"]);
     const [p] = sql("SELECT * FROM players");
+    expect(p.name).toBe("ADA");
     expect(p.token_hash).toBe(createHash("sha256").update(tok).digest("hex"));
     expect(p.created_at).toBe(clock);
     expect(JSON.stringify(sql("SELECT * FROM players"))).not.toContain(tok);
@@ -184,32 +185,30 @@ describe("joining the leaderboard", () => {
     expect(acols.sort()).toEqual(["answered_at", "caught", "doc_id", "picks", "player_id"]);
   });
 
-  it("checks names: length, characters, blocklist, reserved, unique ignoring case", async () => {
-    for (const name of ["a", "x".repeat(25), "bad<b>", "emoji 🙂", "fuckface", "sh1t", "Claude Opus", ""]) {
-      const r = await join({ token: token(), name });
-      expect(r.status, name).toBe(400);
+  it("initials: exactly 3 letters A-Z, a blocklist, and not unique (two players can both be JAN)", async () => {
+    for (const initials of ["AB", "ABCD", "A1C", "A C", "ÀBC", "", "ASS", "fuk", "KKK", undefined]) {
+      const r = await join({ token: token(), initials });
+      expect(r.status, String(initials)).toBe(400);
       expect((await r.json()).error).toBeTruthy();
     }
-    expect((await join({ token: token(), name: "José_María-9" })).status).toBe(201);
-    const dup = await join({ token: token(), name: "JOSÉ_MARÍA-9" });
-    expect(dup.status).toBe(409);
-    expect((await dup.json()).error).toBe("That name is taken.");
-    expect(sql("SELECT COUNT(*) AS n FROM players")[0].n).toBe(1);
+    const a = await join({ token: token(), initials: "jan" });
+    expect(a.status).toBe(201);
+    expect((await a.json()).initials).toBe("JAN");
+    const b = await join({ token: token(), initials: "JAN" });
+    expect(b.status).toBe(201);
+    expect(sql("SELECT name FROM players")).toEqual([{ name: "JAN" }, { name: "JAN" }]);
   });
 
-  it("rename: same token keeps the record and answers; a taken name is refused", async () => {
+  it("change initials: the same token keeps the record and its answers", async () => {
     const t1 = token();
-    const t2 = token();
-    await join({ token: t1, name: "first" });
-    await join({ token: t2, name: "second" });
+    await join({ token: t1, initials: "ONE" });
     clock += 20_000;
     await answer({ doc: DOC, picks: pk(DOC, true), token: t1 });
-    expect((await join({ token: t1, name: "SECOND" })).status).toBe(409);
-    const r = await join({ token: t1, name: "First Renamed" });
+    const r = await join({ token: t1, initials: "TWO" });
     expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ name: "First Renamed", joined: false, answered: 1, caught: 1 });
-    expect((await join({ token: t1, name: "FIRST renamed" })).status).toBe(200); // own name, other case
-    expect(sql("SELECT COUNT(*) AS n FROM players")[0].n).toBe(2);
+    expect(await r.json()).toMatchObject({ initials: "TWO", joined: false, answered: 1, caught: 1 });
+    expect(sql("SELECT name FROM players")).toEqual([{ name: "TWO" }]);
+    expect((await join({ token: t1, initials: "ASS" })).status).toBe(400);
   });
 
   it("re-scores the history sent at join: forged flags ignored, bad entries skipped, first answer per doc wins", async () => {
@@ -222,7 +221,7 @@ describe("joining the leaderboard", () => {
       { doc: "E999", picks: pk(d3, true) }, // unknown doc: skipped
       { doc: d3, picks: pk(d3, true), caught: false },
     ];
-    const r = await join({ token: token(), name: "historian", history });
+    const r = await join({ token: token(), initials: "HIS", history });
     expect(r.status).toBe(201);
     expect(await r.json()).toMatchObject({ answered: 3, caught: 2 });
     expect(sql("SELECT doc_id, caught, picks FROM answers ORDER BY doc_id")).toEqual(
@@ -235,11 +234,11 @@ describe("joining the leaderboard", () => {
   });
 
   it("rejects bad tokens, other origins and oversized bodies; rate-limited like the count", async () => {
-    expect((await join({ token: "short", name: "okname" })).status).toBe(400);
-    expect((await join({ token: token(), name: "okname" }, { origin: "https://evil.example" })).status).toBe(403);
-    expect((await join({ token: token(), name: "okname", history: "x".repeat(20_000) })).status).toBe(413);
+    expect((await join({ token: "short", initials: "OKA" })).status).toBe(400);
+    expect((await join({ token: token(), initials: "OKA" }, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await join({ token: token(), initials: "OKA", history: "x".repeat(20_000) })).status).toBe(413);
     limited = true;
-    expect((await join({ token: token(), name: "okname" })).status).toBe(429);
+    expect((await join({ token: token(), initials: "OKA" })).status).toBe(429);
     expect(sql("SELECT COUNT(*) AS n FROM players")[0].n).toBe(0);
   });
 });
@@ -247,7 +246,7 @@ describe("joining the leaderboard", () => {
 describe("player answers", () => {
   it("are scored by the server; a forged caught flag is ignored", async () => {
     const tok = token();
-    await join({ token: tok, name: "scorer" });
+    await join({ token: tok, initials: "SCO" });
     clock += 20_000;
     const r = await answer({ doc: DOC, picks: pk(DOC, false), caught: true, token: tok });
     expect(r.status).toBe(200);
@@ -258,7 +257,7 @@ describe("player answers", () => {
 
   it("count each document once: the first answer wins, a repeat changes nothing", async () => {
     const tok = token();
-    await join({ token: tok, name: "repeater" });
+    await join({ token: tok, initials: "REP" });
     clock += 20_000;
     await answer({ doc: DOC, picks: pk(DOC, false), token: tok });
     clock += 20_000;
@@ -270,7 +269,7 @@ describe("player answers", () => {
 
   it("reject an answer less than 15 s after the player's previous one", async () => {
     const tok = token();
-    await join({ token: tok, name: "speedy" });
+    await join({ token: tok, initials: "SPD" });
     const [d0, d1, d2] = game.docs.map((d) => d.id);
     clock += 20_000;
     expect((await answer({ doc: d0, picks: pk(d0, true), token: tok })).status).toBe(200);
@@ -282,7 +281,7 @@ describe("player answers", () => {
     expect((await answer({ doc: d1, picks: pk(d1, true), token: tok })).status).toBe(200);
     // The join backfill counts as an answer too: right after joining, a live answer waits 15 s.
     const t2 = token();
-    await join({ token: t2, name: "joiner", history: [{ doc: d0, picks: pk(d0, true) }] });
+    await join({ token: t2, initials: "JOI", history: [{ doc: d0, picks: pk(d0, true) }] });
     clock += 5_000;
     expect((await answer({ doc: d2, picks: pk(d2, true), token: t2 })).status).toBe(429);
     expect(sql("SELECT COUNT(*) AS n FROM answers")[0].n).toBe(3);
@@ -314,60 +313,60 @@ describe("the leaderboard", () => {
 
   it("a player appears after 10 documents; catch rate = caught / answered", async () => {
     const tok = token();
-    await playLive(tok, "nine", [true, true, true, true, true, true, true, true, true]);
+    await playLive(tok, "NIN", [true, true, true, true, true, true, true, true, true]);
     let b = (await board(tok)).body;
     expect(b.total).toBe(0);
-    expect(b.me).toEqual({ name: "nine", answered: 9, caught: 9, rank: null, total: 0, needed: 1 });
+    expect(b.me).toEqual({ initials: "NIN", answered: 9, caught: 9, rank: null, total: 0, needed: 1 });
     clock += 20_000;
     await answer({ doc: game.docs[9].id, picks: pk(game.docs[9].id, false), token: tok });
     b = (await board(tok)).body;
-    expect(b.me).toEqual({ name: "nine", answered: 10, caught: 9, rank: 1, total: 1, needed: 0 });
+    expect(b.me).toEqual({ initials: "NIN", answered: 10, caught: 9, rank: 1, total: 1, needed: 0 });
     // 90% beats Opus (75% on the fixtures) and Sonnet (50%): first row, then the Claude rows.
-    expect(b.rows.map((r) => r.claude || r.name)).toEqual(["nine", "opus", "sonnet"]);
-    expect(b.rows[0]).toEqual({ rank: 1, name: "nine", answered: 10, caught: 9, me: true });
+    expect(b.rows.map((r) => r.claude || r.name)).toEqual(["NIN", "opus", "sonnet"]);
+    expect(b.rows[0]).toEqual({ rank: 1, name: "NIN", answered: 10, caught: 9, me: true });
     expect(b.ahead).toBe(1);
   });
 
   it("ties: same rate goes to more documents answered, then to whoever got there first", async () => {
     const t = [token(), token(), token(), token()];
     const ten = (k) => Array.from({ length: 10 }, (_, i) => i < k);
-    await playLive(t[0], "early8of10", ten(8));
-    await playLive(t[1], "late8of10", ten(8));
-    await playLive(t[2], "twelve", Array.from({ length: 12 }, (_, i) => i < 9));
-    await playLive(t[3], "low", ten(3));
+    await playLive(t[0], "EAR", ten(8));
+    await playLive(t[1], "LAT", ten(8));
+    await playLive(t[2], "TWL", Array.from({ length: 12 }, (_, i) => i < 9));
+    await playLive(t[3], "LOW", ten(3));
     // twelve: 9 of 12 = 75%, same as Opus (12 of 16): Opus answered more, so Opus is first.
     const b = (await board()).body;
-    expect(b.rows.map((r) => r.claude || r.name)).toEqual(["early8of10", "late8of10", "opus", "twelve", "sonnet", "low"]);
+    expect(b.rows.map((r) => r.claude || r.name)).toEqual(["EAR", "LAT", "opus", "TWL", "sonnet", "LOW"]);
     expect(b.rows.filter((r) => !r.claude).map((r) => r.rank)).toEqual([1, 2, 3, 4]);
     expect(b.ahead).toBe(2);
   });
 
   it("shows the top 100 and the player's own rank outside it", async () => {
     // 105 players straight into the tables (the API path is covered above).
-    const ins = env.DB.raw.prepare("INSERT INTO players (id, token_hash, name, name_key, created_at) VALUES (?, ?, ?, ?, ?)");
+    const ins = env.DB.raw.prepare("INSERT INTO players (id, token_hash, name, created_at) VALUES (?, ?, ?, ?)");
     const ans = env.DB.raw.prepare("INSERT INTO answers (player_id, doc_id, picks, caught, answered_at) VALUES (?, ?, 'a,b,c', ?, ?)");
     for (let p = 1; p <= 105; p++) {
-      ins.run(p, `h${p}`, `p${p}`, `p${p}`, 0);
+      ins.run(p, `h${p}`, "AAA", 0);
       for (let i = 0; i < 10; i++) ans.run(p, game.docs[i].id, i < (p <= 104 ? 10 : 1) ? 1 : 0, 1000 * p + i);
     }
     const tok = token();
-    await playLive(tok, "me", Array(10).fill(false));
+    await playLive(tok, "MEE", Array(10).fill(false));
     const b = (await board(tok)).body;
     expect(b.total).toBe(106);
     expect(b.rows.filter((r) => !r.claude)).toHaveLength(100);
     expect(b.rows.some((r) => r.me)).toBe(false);
-    expect(b.me).toMatchObject({ name: "me", rank: 106, total: 106, answered: 10, caught: 0 });
+    expect(b.me).toMatchObject({ initials: "MEE", rank: 106, total: 106, answered: 10, caught: 0 });
     expect(b.rows.filter((r) => r.claude)).toHaveLength(2); // pinned rows still on the board
   });
 
   it("is cached for 30 s; the asking player's own numbers are always fresh", async () => {
     const tok = token();
-    await playLive(tok, "cached", Array(10).fill(true));
+    await playLive(tok, "CAC", Array(10).fill(true));
     const first = await board();
     expect(first.headers.get("cache-control")).toBe("public, max-age=30");
     expect(first.body.total).toBe(1);
     // A second player lands straight in the table (no API call, so no cache reset).
-    env.DB.raw.prepare("INSERT INTO players (id, token_hash, name, name_key, created_at) VALUES (999, 'h', 'other', 'other', 0)").run();
+    env.DB.raw.prepare("INSERT INTO players (id, token_hash, name, created_at) VALUES (999, 'h', 'OTH', 0)").run();
     for (let i = 0; i < 10; i++) env.DB.raw.prepare("INSERT INTO answers VALUES (999, ?, 'a,b,c', 1, ?)").run(game.docs[i].id, i);
     clock += 29_000;
     expect((await board()).body.total).toBe(1);
@@ -380,14 +379,14 @@ describe("the leaderboard", () => {
   it("headline: how many players are ranked above Claude Opus", async () => {
     const { boardHtml } = await import("../src/lib/board-html.js");
     expect(boardHtml((await board()).body)).toContain("Nobody has <mark>passed Claude Opus yet</mark>");
-    await playLive(token(), "ace", Array(10).fill(true));
+    await playLive(token(), "ACE", Array(10).fill(true));
     let html = await (await worker.fetch(new Request(`${ORIGIN}/leaderboard/`), env)).text();
     expect(html).toContain("1 player is <mark>out-judging Claude Opus</mark>");
-    await playLive(token(), "ace2", Array(10).fill(true));
+    await playLive(token(), "ACF", Array(10).fill(true));
     clock += 31_000;
     html = await (await worker.fetch(new Request(`${ORIGIN}/leaderboard/`), env)).text();
     expect(html).toContain("2 players are <mark>out-judging Claude Opus</mark>");
-    expect(html).toContain('data-name="ace"');
+    expect(html).toContain('<span class="ini">ACE</span>');
     expect(html).toContain('data-who="opus"');
   });
 
@@ -404,7 +403,7 @@ describe("leaderboard down", () => {
     const b = await board(token());
     expect(b.status).toBe(503);
     expect(b.body).toEqual({ enabled: false });
-    const j = await join({ token: token(), name: "okname" });
+    const j = await join({ token: token(), initials: "OKA" });
     expect(j.status).toBe(503);
     expect(await j.json()).toEqual({ error: "Leaderboard unavailable." });
     const page = await worker.fetch(new Request(`${ORIGIN}/leaderboard/`), env);
@@ -416,7 +415,7 @@ describe("leaderboard down", () => {
   it("switched off (BOARD=off): no joins, no board; answers with a token still count anonymously", async () => {
     env.BOARD = "off";
     expect((await board()).body).toEqual({ enabled: false });
-    expect((await join({ token: token(), name: "okname" })).status).toBe(503);
+    expect((await join({ token: token(), initials: "OKA" })).status).toBe(503);
     expect((await answer({ doc: DOC, picks: pk(DOC, true), token: token() })).status).toBe(204);
     expect(sql("SELECT answered FROM doc_counts")).toEqual([{ answered: 1 }]);
     const page = await (await worker.fetch(new Request(`${ORIGIN}/leaderboard/`), env)).text();

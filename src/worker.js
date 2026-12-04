@@ -1,11 +1,11 @@
 // The Taste Game Worker: static site from ASSETS, the live answer count and the leaderboard.
-// Count: per document, answered and caught. Leaderboard: a display name, sha256 of the player's
+// Count: per document, answered and caught. Leaderboard: 3 arcade initials, sha256 of the player's
 // token, and their answers. No cookies, no IP addresses (the rate limiter keys on the IP in edge
 // memory only), no email. The Worker scores every answer itself from the picks; it never trusts a
 // "caught" flag from the browser.
 import { SITE_URL, LEGACY_HOSTS, MIN_ANSWERS_FOR_PCT } from "./lib/config.js";
 import {
-  MIN_DOCS, ANSWER_GAP_S, TOKEN_RE, answerKey, claudeRows, scorePicks, cleanName, hashToken, buildBoard, needed,
+  MIN_DOCS, ANSWER_GAP_S, TOKEN_RE, answerKey, claudeRows, scorePicks, cleanInitials, hashToken, buildBoard, needed,
 } from "./lib/board.js";
 import { boardHtml, unavailableHtml } from "./lib/board-html.js";
 
@@ -151,41 +151,30 @@ async function postAnswer(request, env, url) {
   }
 }
 
-// Join (new token) or rename (known token). On join the browser sends the documents it already
-// answered with its picks; each is re-scored here and stored, first answer per document winning.
+// Join (new token) or change initials (known token). On join the browser sends the documents it
+// already answered with its picks; each is re-scored here and stored, first answer per document
+// winning. Initials are not unique: the token is the identity.
 async function postPlayer(request, env, url) {
   if (!boardOn(env)) return json({ error: "Leaderboard unavailable." }, 503);
   const { body, error } = await readBody(request, url, MAX_PLAYER_BODY);
   if (error) return error;
   if (typeof body.token !== "string" || !TOKEN_RE.test(body.token)) return json({ error: "Bad token." }, 400);
-  const n = cleanName(body.name);
+  const n = cleanInitials(body.initials);
   if (!n.ok) return json({ error: n.error }, 400);
   const history = body.history ?? [];
   if (!Array.isArray(history) || history.length > MAX_HISTORY) return json({ error: "Bad history." }, 400);
   if (await limited(request, env)) return empty(429);
-  const taken = () => json({ error: "That name is taken." }, 409);
   try {
     const g = await loadGame(env, url);
     const hash = await hashToken(body.token);
     const me = await env.DB.prepare("SELECT id FROM players WHERE token_hash = ?1").bind(hash).first();
-    const clash = await env.DB.prepare("SELECT id FROM players WHERE name_key = ?1").bind(n.key).first();
-    if (clash && (!me || clash.id !== me.id)) return taken();
     if (me) {
-      try {
-        await env.DB.prepare("UPDATE players SET name = ?1, name_key = ?2 WHERE id = ?3").bind(n.name, n.key, me.id).run();
-      } catch {
-        return taken();
-      }
+      await env.DB.prepare("UPDATE players SET name = ?1 WHERE id = ?2").bind(n.initials, me.id).run();
       boardMemo = null;
-      return json({ name: n.name, joined: false, ...(await playerStats(env, me.id)) });
+      return json({ initials: n.initials, joined: false, ...(await playerStats(env, me.id)) });
     }
     const t = now(env);
-    try {
-      await env.DB.prepare("INSERT INTO players (token_hash, name, name_key, created_at) VALUES (?1, ?2, ?3, ?4)")
-        .bind(hash, n.name, n.key, t).run();
-    } catch {
-      return taken();
-    }
+    await env.DB.prepare("INSERT INTO players (token_hash, name, created_at) VALUES (?1, ?2, ?3)").bind(hash, n.initials, t).run();
     const player = await env.DB.prepare("SELECT id FROM players WHERE token_hash = ?1").bind(hash).first();
     const rows = [];
     const seen = new Set();
@@ -203,7 +192,7 @@ async function postPlayer(request, env, url) {
       ).bind(player.id, t, JSON.stringify(rows)).run();
     }
     boardMemo = null;
-    return json({ name: n.name, joined: true, ...(await playerStats(env, player.id)) }, 201);
+    return json({ initials: n.initials, joined: true, ...(await playerStats(env, player.id)) }, 201);
   } catch {
     return json({ error: "Leaderboard unavailable." }, 503);
   }
@@ -245,7 +234,7 @@ async function board(env, url, token) {
   }
   const b = buildBoard({ players, claude: g.claude, meId: me ? me.id : null });
   const meOut = me
-    ? { name: me.name, answered: me.answered, caught: me.caught, rank: b.me ? b.me.rank : null, total: b.total, needed: needed(me.answered) }
+    ? { initials: me.name, answered: me.answered, caught: me.caught, rank: b.me ? b.me.rank : null, total: b.total, needed: needed(me.answered) }
     : null;
   return { ...b, me: meOut, found };
 }

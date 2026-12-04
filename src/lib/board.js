@@ -5,8 +5,6 @@ import { ROUND_SIZE, modelName } from "./config.js";
 export const MIN_DOCS = 10; // a player is ranked after this many documents (2 rounds)
 export const TOP = 100; // rows shown on /leaderboard/
 export const ANSWER_GAP_S = 15; // the Worker rejects a player's answer this soon after their previous one
-export const NAME_MIN = 2;
-export const NAME_MAX = 24;
 export const MIN_ROUNDS = MIN_DOCS / ROUND_SIZE;
 
 export const rate = (r) => (r.answered ? r.caught / r.answered : 0);
@@ -99,36 +97,22 @@ export function answerKey(game) {
   return key;
 }
 
-// ---------- display names ----------
-// Unambiguous words blocked anywhere in a name (spaces, _ and - removed, common digit swaps undone).
-const BLOCK_ANYWHERE = [
-  "fuck", "bullshit", "shithead", "shitty", "cunt", "nigger", "nigga", "faggot", "bitch", "whore", "slut", "asshole",
-  "bastard", "retard", "pussy", "dildo", "porn", "penis", "vagina", "hitler", "molest", "twat", "kike",
-  "mierda", "pendejo", "maricon", "hijodeputa", "scheisse", "fotze", "hurensohn", "wichser",
-];
-// Short words blocked only as a whole word of the name (so "grape", "Hancock", "Kshitij", "therapist",
-// "torpedo", "reputable" and "Vergara" pass).
-const BLOCK_WORDS = new Set([
-  "shit", "rape", "rapist", "cock", "dick", "fag", "spic", "chink", "cum", "tits", "nazi", "pedo", "wank", "puta",
-  "puto", "verga", "culo", "coño", "cono", "joder", "sex", "anal", "jizz", "kkk",
+// ---------- initials ----------
+// Arcade initials: exactly 3 letters A-Z. Not unique: two players can both be JAN, as on an arcade
+// high-score table; the token, not the initials, identifies a player.
+export const INITIALS_LEN = 3;
+// A small blocklist of offensive 3-letter combinations (English and Spanish).
+export const BLOCKED_INITIALS = new Set([
+  "ASS", "FUK", "FUC", "FCK", "FUQ", "FKU", "FAG", "FGT", "SEX", "CUM", "JIZ", "KKK", "NIG", "NGR", "NGA", "NAZ",
+  "DIK", "DIC", "COK", "COC", "TIT", "VAG", "CNT", "KYS", "WTF", "SHT", "XXX", "HOE", "SLT", "WHR", "PIS", "FAP",
+  "SUK", "TWT", "RPE", "VRG", "HDP", "ANL",
 ]);
-const RESERVED = ["claude", "anthropic", "admin", "moderator"];
-const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", 9: "g", "@": "a", $: "s" };
 
-export function cleanName(raw) {
-  const name = String(raw ?? "").normalize("NFC").trim().replace(/\s+/g, " ");
-  const len = [...name].length;
-  if (len < NAME_MIN || len > NAME_MAX) return { ok: false, error: `Use ${NAME_MIN} to ${NAME_MAX} characters.` };
-  if (!/^[\p{L}\p{N}_\- ]+$/u.test(name)) return { ok: false, error: "Use letters, digits, _, - and spaces only." };
-  const key = name.toLowerCase();
-  const plain = key.replace(/[0-9@$]/g, (c) => LEET[c] ?? c);
-  const squashed = plain.replace(/[\s_-]/g, "");
-  const words = plain.split(/[\s_-]+/);
-  if (BLOCK_ANYWHERE.some((w) => squashed.includes(w)) || words.some((w) => BLOCK_WORDS.has(w)) || BLOCK_WORDS.has(squashed)) {
-    return { ok: false, error: "Pick another name." };
-  }
-  if (RESERVED.some((w) => squashed.includes(w))) return { ok: false, error: "That name is taken." };
-  return { ok: true, name, key };
+export function cleanInitials(raw) {
+  const s = String(raw ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(s)) return { ok: false, error: "Enter 3 letters, A to Z." };
+  if (BLOCKED_INITIALS.has(s)) return { ok: false, error: "Pick other initials." };
+  return { ok: true, initials: s };
 }
 
 // ---------- tokens ----------

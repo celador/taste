@@ -1,10 +1,10 @@
--- The leaderboard. A player is a display name and the sha256 of a random token their browser keeps.
+-- The leaderboard. A player is 3 arcade initials and the sha256 of a random token their browser
+-- keeps. Initials are not unique (two players can both be JAN); the token identifies the player.
 -- No IP addresses, no cookies, no email. Each document counts once per player: first answer wins.
 CREATE TABLE IF NOT EXISTS players (
   id         INTEGER PRIMARY KEY,
   token_hash TEXT NOT NULL UNIQUE,     -- sha256(token), hex; the token itself is never stored
-  name       TEXT NOT NULL,            -- as typed (trimmed, NFC)
-  name_key   TEXT NOT NULL UNIQUE,     -- lower-case name, for case-insensitive uniqueness
+  name       TEXT NOT NULL,            -- the initials: 3 letters A-Z
   created_at INTEGER NOT NULL          -- ms since epoch
 );
 

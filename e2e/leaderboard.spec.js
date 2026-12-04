@@ -89,37 +89,51 @@ async function playRound(page, catches) {
   return played;
 }
 
-test("join with a name, play a second round, rank on the score card, in the share text and on /leaderboard/", async ({ page }, info) => {
+test("join with arcade initials, play a second round, rank on the score card, in the share text and on /leaderboard/", async ({ page }, info) => {
   const phone = info.project.name === "phone";
   // Phone catches all 10 (above both Claude rows); laptop catches 4 of 10 (below both on the fixtures).
   const catches = phone ? Array(10).fill(true) : [true, false, true, false, false, true, false, true, false, false];
-  const name = `e2e_${info.project.name}_${Date.now().toString(36)}`;
+  const initials = phone ? "PHO" : "LAP";
   await startFresh(page);
   await playRound(page, catches.slice(0, 5));
 
   // Not joined yet: the join form, and how many documents are still needed.
   const lb = page.locator(".lb-sc");
   await expect(lb).toContainText("5 more documents to join the leaderboard");
-  await expect(page.locator("#join-name")).toHaveAttribute("placeholder", "your GitHub handle");
+  await expect(page.locator(".ini-in")).toHaveCount(3);
   await expect(page.locator("#share-text")).not.toContainText("Leaderboard");
   await expect(lb.locator('a[href="/leaderboard/"]')).toBeVisible();
-  // A bad name is refused in the browser with the rule.
-  await page.locator("#join-name").fill("x");
+  // Two letters are not enough: the rule shows and nothing is sent.
+  await page.locator("#ini-0").click();
+  await page.keyboard.type("p1h"); // digits are dropped; each letter moves to the next slot
+  await expect(page.locator("#ini-0")).toHaveValue("P");
+  await expect(page.locator("#ini-1")).toHaveValue("H");
+  await expect(page.locator("#ini-2")).toHaveValue("");
   await page.locator("#join").click();
-  await expect(page.locator(".join-err")).toHaveText("Use 2 to 24 characters.");
+  await expect(page.locator(".join-err")).toHaveText("Enter 3 letters, A to Z.");
+  await expect(page.locator("#ini-2")).toBeFocused();
+  // Tap through the alphabet on the third slot, then type over it.
+  await page.locator('.ini-step[data-slot="2"][data-dir="1"]').click();
+  await expect(page.locator("#ini-2")).toHaveValue("A");
+  await page.locator('.ini-step[data-slot="2"][data-dir="-1"]').click();
+  await page.locator('.ini-step[data-slot="2"][data-dir="-1"]').click();
+  await expect(page.locator("#ini-2")).toHaveValue("Y");
+  await page.locator("#ini-0").click();
+  await page.keyboard.type(initials.toLowerCase());
+  for (let i = 0; i < 3; i++) await expect(page.locator(`#ini-${i}`)).toHaveValue(initials[i]);
   const joined = page.waitForResponse((r) => r.url().endsWith("/api/player"));
-  await page.locator("#join-name").fill(name);
   await page.locator("#join").click();
   const res = await joined;
   expect(res.status()).toBe(201);
   const sent = JSON.parse(res.request().postData());
   expect(sent.history).toHaveLength(5); // round 1 goes along for re-scoring
   expect(sent.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-  expect(Object.keys(sent).sort()).toEqual(["history", "name", "token"]);
-  await expect(lb).toContainText(`Playing as ${name}`);
+  expect(Object.keys(sent).sort()).toEqual(["history", "initials", "token"]);
+  expect(sent.initials).toBe(initials);
+  await expect(lb).toContainText(`Playing as ${initials}`);
   await expect(lb).toContainText("5 more documents to join the leaderboard");
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("taste:player")));
-  expect(stored).toEqual({ token: sent.token, name });
+  expect(stored).toEqual({ token: sent.token, initials });
 
   // Round 2: answers now carry the token.
   await page.locator("#again").click();
@@ -142,11 +156,12 @@ test("join with a name, play a second round, rank on the score card, in the shar
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`${rankText}\nhttps://taste.elier.ai`);
   await noSidewaysScroll(page);
 
-  // Rename keeps the record: same rank, new name.
-  const renamed = `${name}_r`;
+  // New initials keep the record: same rank. ▲ on the last slot moves its letter on by one.
   await page.locator("#rename").click();
-  await expect(page.locator("#join-name")).toHaveValue(name);
-  await page.locator("#join-name").fill(renamed);
+  for (let i = 0; i < 3; i++) await expect(page.locator(`#ini-${i}`)).toHaveValue(initials[i]);
+  await page.locator('.ini-step[data-slot="2"][data-dir="1"]').click();
+  const renamed = initials.slice(0, 2) + String.fromCharCode(initials.charCodeAt(2) + 1);
+  await expect(page.locator("#ini-2")).toHaveValue(renamed[2]);
   const saved = page.waitForResponse((r) => r.url().endsWith("/api/player"));
   await page.locator("#join").click();
   expect((await saved).status()).toBe(200);
@@ -158,7 +173,8 @@ test("join with a name, play a second round, rank on the score card, in the shar
   await expect(page).toHaveURL(/\/leaderboard\/$/);
   const mine = page.locator(".lb-row.me");
   await expect(mine).toHaveCount(1);
-  await expect(mine).toHaveAttribute("data-name", renamed);
+  await expect(mine.locator(".ini")).toHaveText(renamed);
+  await expect(mine.locator(".you-tag")).toHaveText("You");
   await expect(page.locator("#lb-you")).toContainText(`#${rank}`);
   const rows = await page.locator(".lb-row").evaluateAll((els) =>
     els.map((e) => ({ me: e.classList.contains("me"), claude: e.dataset.who || null, rank: e.querySelector(".lb-rank").textContent.replace(/\D/g, "") })),
@@ -170,9 +186,11 @@ test("join with a name, play a second round, rank on the score card, in the shar
     const cAt = rows.findIndex((r) => r.claude === mdl);
     expect(cAt, `${mdl} row`).toBeGreaterThanOrEqual(0);
     const above = rate(caught, 10) > rate(claudeHits(mdl), game.docs.length);
-    expect(at < cAt, `${name} vs ${mdl}`).toBe(above);
+    expect(at < cAt, `${renamed} vs ${mdl}`).toBe(above);
   }
-  await expect(page.locator(`.lb-row[data-who="opus"]`)).toContainText(`${claudeHits("opus")} of ${game.docs.length}`);
+  await expect(page.locator(`.lb-row[data-who="opus"] .lb-n`)).toHaveText(String(game.docs.length));
+  await expect(page.locator(`.lb-row[data-who="opus"] .lb-pct`)).toContainText(`${Math.round((claudeHits("opus") / game.docs.length) * 100)}%`);
+  await expect(page.locator(`.lb-row[data-who="opus"] .wn`)).toHaveText("Claude Opus");
   await expect(page.locator("h1")).toContainText(/out-judging Claude Opus|passed Claude Opus yet/);
   await noSidewaysScroll(page);
   expect(await cls(page)).toBeLessThan(0.01);
@@ -196,7 +214,7 @@ test("API down: the game plays a full round, the score card and copy text skip t
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem("taste:player", JSON.stringify({ token: "t".repeat(43), name: "offline" }));
+    localStorage.setItem("taste:player", JSON.stringify({ token: "t".repeat(43), initials: "OFF" }));
   });
   await page.goto("/");
   await page.locator("#start").click();

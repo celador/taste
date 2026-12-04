@@ -5,12 +5,12 @@
 // answers go to the server, which scores them itself. Any API failure leaves the game as it was.
 import { MIN_ANSWERS_FOR_PCT, PODCAST_NAME, PODCAST_URL, modelName } from "../lib/config.js";
 import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally, roundHits } from "../lib/game.js";
-import { MIN_DOCS, NAME_MAX, cleanName, newToken, neededText, rankLine, pct } from "../lib/board.js";
+import { MIN_DOCS, INITIALS_LEN, cleanInitials, newToken, neededText, rankLine, pct } from "../lib/board.js";
 import { revealHeadline, missedLabel, mapRows, viewStep, docRows } from "../lib/reveal.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 
 const KEY = "taste:v1";
-const PKEY = "taste:player"; // { token, name } once the player has joined the leaderboard
+const PKEY = "taste:player"; // { token, initials } once the player has joined the leaderboard
 const app = document.getElementById("app");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -27,7 +27,7 @@ let state = load();
 let player = loadPlayer();
 let lb = null; // the last leaderboard read: { ok: false } or { ok: true, board }
 let boardReady = null; // the read started when the last answer of a round went in
-let joinOpen = false; // the score card's name form, for players who already joined (rename)
+let joinOpen = false; // the score card's initials form, for players who already joined (change initials)
 
 function load() {
   try {
@@ -44,7 +44,7 @@ function save() {
 function loadPlayer() {
   try {
     const p = JSON.parse(localStorage.getItem(PKEY));
-    if (p && typeof p.token === "string" && typeof p.name === "string") return p;
+    if (p && typeof p.token === "string" && typeof p.initials === "string") return p;
   } catch {}
   return null;
 }
@@ -385,7 +385,7 @@ function boardSection() {
   const benchTxt = bench ? ` ${esc(bench.name)}: ${pct(bench)}.` : "";
   const me = player ? b.me : null;
   if (me && !joinOpen) {
-    const as = `<p class="lb-as">Playing as <strong>${esc(me.name)}</strong>. <button type="button" class="link-btn" id="rename">Change name</button></p>`;
+    const as = `<p class="lb-as">Playing as <strong class="ini">${esc(me.initials)}</strong>. <button type="button" class="link-btn" id="rename">Change initials</button></p>`;
     if (me.rank) {
       return wrap(
         `<p class="lb-sc-line"><span class="lb-big">#${me.rank}</span> of ${me.total.toLocaleString("en-US")} players, catching <strong>${pct(me)}</strong> (${me.caught} of ${me.answered}).${benchTxt}</p>${as}`,
@@ -396,27 +396,91 @@ function boardSection() {
   }
   const n = localAnswers().length;
   const lead = me
-    ? `Change the name next to your score.`
+    ? `New initials for your score.`
     : n >= MIN_DOCS
       ? `Your ${n} documents count as soon as you join.${benchTxt}`
       : n
         ? `${esc(neededText(n))}. Join now and the ${n} you played count.${benchTxt}`
         : `${esc(neededText(n))}.${benchTxt}`;
+  const have = me ? me.initials.split("") : [];
+  // Arcade entry: three letter slots. Type (each letter moves to the next slot) or tap ▲ ▼.
+  const slots = Array.from({ length: INITIALS_LEN }, (_, i) => {
+    const n1 = i + 1;
+    return `<div class="ini-slot"><button type="button" class="ini-step" data-slot="${i}" data-dir="1" aria-label="Letter ${n1}: next letter">▲</button><input class="ini-in" id="ini-${i}" data-slot="${i}" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="${i === INITIALS_LEN - 1 ? "done" : "next"}" aria-label="Letter ${n1} of ${INITIALS_LEN}" value="${esc(have[i] || "")}"><button type="button" class="ini-step" data-slot="${i}" data-dir="-1" aria-label="Letter ${n1}: previous letter">▼</button></div>`;
+  }).join("");
   return wrap(
     `<p class="lb-sc-line">${lead}</p>
-<form class="join" id="join-form" novalidate><label for="join-name">${me ? "New name" : "Your name on the leaderboard"}</label><div class="join-row"><input id="join-name" name="name" type="text" maxlength="${NAME_MAX}" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="your GitHub handle" value="${me ? esc(me.name) : ""}"><button class="btn primary" type="submit" id="join">${me ? "Save" : "Join"}</button></div><p class="join-err" role="alert"></p></form>`,
+<form class="join" id="join-form" novalidate><p class="join-label" id="ini-label">${me ? "Your initials" : "Enter your initials"}</p><div class="join-row"><div class="ini-slots" role="group" aria-labelledby="ini-label">${slots}</div><button class="btn primary" type="submit" id="join">${me ? "Save" : "Join"}</button></div><p class="join-err" role="alert"></p></form>`,
     " joining",
   );
 }
 
+// ---------- the initials slots ----------
+const A = 65;
+const slotInputs = () => [...app.querySelectorAll(".ini-in")];
+function stepLetter(i, dir) {
+  const input = slotInputs()[i];
+  if (!input) return;
+  const cur = input.value ? input.value.charCodeAt(0) - A : dir > 0 ? -1 : 26;
+  input.value = String.fromCharCode(A + ((cur + dir + 26) % 26));
+}
+function typeInto(i, text) {
+  const letters = String(text).toUpperCase().replace(/[^A-Z]/g, "");
+  const ins = slotInputs();
+  if (!letters) {
+    ins[i].value = "";
+    return;
+  }
+  let k = i;
+  for (const ch of letters) {
+    if (k >= ins.length) break;
+    ins[k].value = ch;
+    k += 1;
+  }
+  (ins[Math.min(k, ins.length - 1)] || ins[i]).focus();
+  if (k >= ins.length) app.querySelector("#join")?.focus();
+}
+app.addEventListener("input", (e) => {
+  const t = e.target;
+  if (!t.classList?.contains("ini-in")) return;
+  const i = +t.dataset.slot;
+  // Keep only the letter just typed (the slot may already hold one).
+  const v = t.value.toUpperCase().replace(/[^A-Z]/g, "");
+  typeInto(i, v.slice(-1) || "");
+});
+app.addEventListener("focusin", (e) => {
+  if (e.target.classList?.contains("ini-in")) e.target.select();
+});
+app.addEventListener("paste", (e) => {
+  const t = e.target;
+  if (!t.classList?.contains("ini-in")) return;
+  e.preventDefault();
+  typeInto(+t.dataset.slot, e.clipboardData?.getData("text") || "");
+});
+app.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (!t.classList?.contains("ini-in")) return;
+  const i = +t.dataset.slot;
+  const ins = slotInputs();
+  if (e.key === "Backspace" && !t.value && i > 0) {
+    e.preventDefault();
+    ins[i - 1].value = "";
+    ins[i - 1].focus();
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    e.preventDefault();
+    stepLetter(i, e.key === "ArrowUp" ? 1 : -1);
+  } else if (e.key === "ArrowLeft" && i > 0) ins[i - 1].focus();
+  else if (e.key === "ArrowRight" && i < ins.length - 1) ins[i + 1].focus();
+});
+
 async function join(form) {
-  const input = form.querySelector("#join-name");
   const err = form.querySelector(".join-err");
   const btn = form.querySelector("#join");
-  const c = cleanName(input.value);
+  const typed = slotInputs().map((x) => x.value).join("");
+  const c = cleanInitials(typed);
   if (!c.ok) {
     err.textContent = c.error;
-    input.focus();
+    (slotInputs().find((x) => !x.value) || slotInputs()[0]).focus();
     return;
   }
   const token = player?.token || newToken();
@@ -427,7 +491,7 @@ async function join(form) {
     const r = await fetch("/api/player", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token, name: c.name, history }),
+      body: JSON.stringify({ token, initials: c.initials, history }),
     });
     const b = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -435,7 +499,7 @@ async function join(form) {
       btn.disabled = false;
       return;
     }
-    savePlayer({ token, name: b.name });
+    savePlayer({ token, initials: b.initials });
   } catch {
     err.textContent = "Leaderboard unavailable.";
     btn.disabled = false;
@@ -577,6 +641,10 @@ app.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t || !state.round || !game) return;
   const r = state.round;
+  if (t.classList.contains("ini-step")) {
+    stepLetter(+t.dataset.slot, +t.dataset.dir);
+    return;
+  }
   if (t.id === "to-pick") go("pick");
   else if (t.id === "to-read") go("read");
   else if (t.dataset.optionId) {
@@ -594,7 +662,7 @@ app.addEventListener("click", (e) => {
     const y = window.scrollY;
     render();
     window.scrollTo(0, y);
-    app.querySelector("#join-name")?.focus();
+    app.querySelector("#ini-0")?.focus();
   }
 });
 

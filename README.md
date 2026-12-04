@@ -149,13 +149,14 @@ never stored by the site). Worker logs are off.
 
 **Leaderboard:** `BOARD = "on"` in `wrangler.toml` (`"off"` hides it; the game plays as before, and
 it does the same on its own if D1 or the API fails: the board page says "Leaderboard unavailable").
-Joining is optional. The browser makes a random 32-byte token and keeps it in `localStorage`; the
-server stores `players (id, token_hash = sha256(token), name, name_key, created_at)` and `answers
-(player_id, doc_id, picks, caught, answered_at)`. No IP addresses, no cookies, no email.
+Joining is optional: a player enters 3 arcade initials (A-Z, not unique, a small blocklist of
+offensive combinations). The browser makes a random 32-byte token and keeps it in `localStorage`;
+the token, not the initials, identifies the player. The server stores `players (id, token_hash =
+sha256(token), name = the initials, created_at)` and `answers (player_id, doc_id, picks, caught,
+answered_at)`. No IP addresses, no cookies, no email.
 
-- `POST /api/player {token, name, history}` joins (or, with a known token, renames). Names: 2-24
-  letters, digits, `_`, `-` or spaces, unique ignoring case, a small blocklist, Claude's names
-  reserved. `history` is the browser's earlier answers (`{doc, picks}`); the Worker re-scores each.
+- `POST /api/player {token, initials, history}` joins (or, with a known token, changes the
+  initials). `history` is the browser's earlier answers (`{doc, picks}`); the Worker re-scores each.
 - `POST /api/answer {doc, picks, token?}` is the count endpoint; with a token the answer also goes on
   the player's record. The Worker works out `caught` from the picks and its own answer key (the
   deploy's `data/game.json`); a `caught` flag from the browser is ignored. Exactly 3 valid option
@@ -165,13 +166,13 @@ server stores `players (id, token_hash = sha256(token), name, name_key, created_
   Claude Opus, and the asking player's rank even outside the top 100. The board is cached 30 s per
   Worker instance; the asking player's own numbers are always read fresh.
 
-Delete a player (their name and answers) by name, case-insensitive:
+Delete a player (initials and answers). Initials are not unique, so pick the row by initials and
+`created_at` (ms), listed with `npx wrangler d1 execute taste --remote --command "SELECT id, name,
+created_at FROM players WHERE name = 'JAN'"`:
 
 ```bash
-npx wrangler d1 execute taste --remote --command "DELETE FROM answers WHERE player_id IN (SELECT id FROM players WHERE name_key = lower('NAME')); DELETE FROM players WHERE name_key = lower('NAME');"
+npx wrangler d1 execute taste --remote --command "DELETE FROM answers WHERE player_id IN (SELECT id FROM players WHERE name = 'JAN' AND created_at = 1796400000000); DELETE FROM players WHERE name = 'JAN' AND created_at = 1796400000000;"
 ```
-
-`lower()` in SQLite only folds A-Z; for a name with accented capitals, type `NAME` in lower case.
 
 **Moving to another domain:** set `HOST` in `src/lib/config.js` and add the old host to
 `LEGACY_HOSTS`; add a route for the new host in `wrangler.toml` and keep the old one; build and

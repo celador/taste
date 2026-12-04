@@ -5,7 +5,7 @@
 // on the 2nd document so it is never the shared first document), reveal-missed (3rd document), score
 // (with the leaderboard join form), score-ranked (after joining and a second round), leaderboard, how, pain.
 // The server needs --gap 0 (two rounds are played in seconds). --seed N adds N sample players first, so
-// the leaderboard has rows around yours; they are named "sample-player-N".
+// the leaderboard has rows around yours, with made-up initials.
 // Headless Chromium only; YouTube is blocked, so the clip thumbnail shows as a dark box.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -34,7 +34,8 @@ for (let p = 1; p <= seed; p++) {
     const others = d.options.map((o) => o.id).filter((o) => o !== d.answer);
     return { doc: d.id, picks: i < Math.round(rate * n) ? [d.answer, others[0], others[1]] : others.slice(0, 3) };
   });
-  const r = await post("/api/player", { token, name: `sample-player-${p}`, history });
+  const initials = ["MKT", "ZED", "AMY", "RJS", "KAT", "LEO", "BOB", "SAM", "TOM", "PMX", "JAN", "ABC"][(p - 1) % 12];
+  const r = await post("/api/player", { token, initials, history });
   if (![200, 201, 409].includes(r.status)) throw new Error(`seed ${p}: ${r.status}`);
 }
 
@@ -97,7 +98,9 @@ try {
       await page.locator('#app[data-step="done"]').waitFor();
       await shot("5-score");
       // Join the leaderboard, play a second round, see the rank.
-      await page.locator("#join-name").fill(`jane_pm_${width}`);
+      await page.locator("#ini-0").click();
+      await page.keyboard.type("you");
+      await shot("5-score-initials", false);
       await page.locator("#join").click();
       await page.locator(".lb-as").waitFor();
       await page.locator("#again").click();
