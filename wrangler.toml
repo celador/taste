@@ -1,4 +1,4 @@
-# Taste: taste.elier.ai. Deployed by the ship card, not before.
+# Taste: taste.elier.ai.
 # Domain move: change HOST in src/lib/config.js, the route pattern below, and add the old
 # host to LEGACY_HOSTS (keep its route here too) so it 301s to the new one.
 name = "taste"
@@ -18,12 +18,12 @@ not_found_handling = "none"
 [vars]
 COUNTS = "on"
 
-# Created by the ship card: npx wrangler d1 create taste, then paste the id here and run
+# Created with: npx wrangler d1 create taste; schema applied with
 # npx wrangler d1 migrations apply taste --remote
 [[d1_databases]]
 binding = "DB"
 database_name = "taste"
-database_id = "SET-BY-SHIP-CARD"
+database_id = "2e7b22ac-ca02-49bc-8589-1e23582b9701"
 migrations_dir = "migrations"
 
 # Edge rate limit on POST /api/answer. Keyed in memory by client IP; nothing is stored.
