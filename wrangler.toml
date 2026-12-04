@@ -1,0 +1,36 @@
+# Taste: taste.elier.ai. Deployed by the ship card, not before.
+# Domain move: change HOST in src/lib/config.js, the route pattern below, and add the old
+# host to LEGACY_HOSTS (keep its route here too) so it 301s to the new one.
+name = "taste"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "taste.elier.ai", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
+# Live player count. "on" or "off"; off hides the percentages and writes nothing.
+[vars]
+COUNTS = "on"
+
+# Created by the ship card: npx wrangler d1 create taste, then paste the id here and run
+# npx wrangler d1 migrations apply taste --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "taste"
+database_id = "SET-BY-SHIP-CARD"
+migrations_dir = "migrations"
+
+# Edge rate limit on POST /api/answer. Keyed in memory by client IP; nothing is stored.
+[[ratelimits]]
+name = "ANSWER_LIMITER"
+namespace_id = "7101"
+simple = { limit = 20, period = 60 }
+
+[observability]
+enabled = true
