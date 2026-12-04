@@ -1,0 +1,307 @@
+{
+ "fixture": true,
+ "generated": "2026-12-03",
+ "n_episodes": 166,
+ "n_pains": 4011,
+ "span": "2024 to 2026",
+ "halves": [
+  "2024 H1",
+  "2024 H2",
+  "2025 H1",
+  "2025 H2",
+  "2026 H1"
+ ],
+ "families": [
+  {
+   "id": "career",
+   "name": "Career and the AI shift",
+   "shares": [
+    0.12,
+    0.15,
+    0.21,
+    0.27,
+    0.33
+   ]
+  },
+  {
+   "id": "craft",
+   "name": "Product craft",
+   "shares": [
+    0.38,
+    0.36,
+    0.31,
+    0.28,
+    0.25
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "Growth and go-to-market",
+   "shares": [
+    0.3,
+    0.29,
+    0.28,
+    0.26,
+    0.24
+   ]
+  },
+  {
+   "id": "org",
+   "name": "Teams and stakeholders",
+   "shares": [
+    0.2,
+    0.2,
+    0.2,
+    0.19,
+    0.18
+   ]
+  }
+ ],
+ "themes": [
+  {
+   "id": "ai_job_fear",
+   "name": "AI might make my PM job disappear",
+   "family": "career",
+   "definition": "Worry that AI tools will shrink or remove the PM role.",
+   "rank": 1,
+   "episodes": 60,
+   "mentions": 240,
+   "mean_intensity": 3.8,
+   "pct_concrete": 0.06,
+   "pct_not_concrete": 0.94,
+   "pct_unsolved": 0.9,
+   "trend": {
+    "direction": "rising",
+    "early_share": 0.02,
+    "late_share": 0.06,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker A",
+     "quote": "Fixture quote 1 for theme 1, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker B",
+     "quote": "Fixture quote 2 for theme 1, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    }
+   ]
+  },
+  {
+   "id": "eval_confusion",
+   "name": "I don't know how to evaluate AI features",
+   "family": "craft",
+   "definition": "PMs unsure how to test and measure LLM features before launch.",
+   "rank": 2,
+   "episodes": 53,
+   "mentions": 209,
+   "mean_intensity": 3.65,
+   "pct_concrete": 0.14,
+   "pct_not_concrete": 0.86,
+   "pct_unsolved": 0.8,
+   "trend": {
+    "direction": "rising",
+    "early_share": 0.025,
+    "late_share": 0.056,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker B",
+     "quote": "Fixture quote 1 for theme 2, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker C",
+     "quote": "Fixture quote 2 for theme 2, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    },
+    {
+     "speaker": "Fixture Speaker D",
+     "quote": "Fixture quote 3 for theme 2, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-05-12",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=2966s"
+    }
+   ]
+  },
+  {
+   "id": "stakeholder_noise",
+   "name": "Loud stakeholders drive the roadmap",
+   "family": "org",
+   "definition": "Priorities set by whoever pushes hardest, not by evidence.",
+   "rank": 3,
+   "episodes": 46,
+   "mentions": 178,
+   "mean_intensity": 3.5,
+   "pct_concrete": 0.22,
+   "pct_not_concrete": 0.7799999999999999,
+   "pct_unsolved": 0.7,
+   "trend": {
+    "direction": "steady",
+    "early_share": 0.03,
+    "late_share": 0.052,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker C",
+     "quote": "Fixture quote 1 for theme 3, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker D",
+     "quote": "Fixture quote 2 for theme 3, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    },
+    {
+     "speaker": "Fixture Speaker E",
+     "quote": "Fixture quote 3 for theme 3, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-05-12",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=2966s"
+    }
+   ]
+  },
+  {
+   "id": "activation",
+   "name": "Users sign up but never activate",
+   "family": "growth",
+   "definition": "New users drop before reaching the first moment of value.",
+   "rank": 4,
+   "episodes": 39,
+   "mentions": 147,
+   "mean_intensity": 3.35,
+   "pct_concrete": 0.3,
+   "pct_not_concrete": 0.7,
+   "pct_unsolved": 0.6,
+   "trend": {
+    "direction": "falling",
+    "early_share": 0.035,
+    "late_share": 0.048,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker D",
+     "quote": "Fixture quote 1 for theme 4, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker E",
+     "quote": "Fixture quote 2 for theme 4, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    }
+   ]
+  },
+  {
+   "id": "interview_loops",
+   "name": "Interviews do not test real PM skill",
+   "family": "career",
+   "definition": "Hiring loops reward polish over judgment.",
+   "rank": 5,
+   "episodes": 32,
+   "mentions": 116,
+   "mean_intensity": 3.2,
+   "pct_concrete": 0.38,
+   "pct_not_concrete": 0.6199999999999999,
+   "pct_unsolved": 0.5,
+   "trend": {
+    "direction": "steady",
+    "early_share": 0.04,
+    "late_share": 0.044,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker E",
+     "quote": "Fixture quote 1 for theme 5, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker F",
+     "quote": "Fixture quote 2 for theme 5, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    },
+    {
+     "speaker": "Fixture Speaker G",
+     "quote": "Fixture quote 3 for theme 5, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-05-12",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=2966s"
+    }
+   ]
+  },
+  {
+   "id": "pricing",
+   "name": "Nobody owns pricing",
+   "family": "growth",
+   "definition": "Pricing changes happen rarely and without tests.",
+   "rank": 6,
+   "episodes": 25,
+   "mentions": 85,
+   "mean_intensity": 3.05,
+   "pct_concrete": 0.46,
+   "pct_not_concrete": 0.5399999999999999,
+   "pct_unsolved": 0.4,
+   "trend": {
+    "direction": "rising",
+    "early_share": 0.045,
+    "late_share": 0.04,
+    "early_label": "2024",
+    "late_label": "2026"
+   },
+   "quotes": [
+    {
+     "speaker": "Fixture Speaker F",
+     "quote": "Fixture quote 1 for theme 6, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-03-10",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s"
+    },
+    {
+     "speaker": "Fixture Speaker G",
+     "quote": "Fixture quote 2 for theme 6, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-04-11",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s"
+    },
+    {
+     "speaker": "Fixture Speaker A",
+     "quote": "Fixture quote 3 for theme 6, made up so the layout has realistic length and a clip link under it.",
+     "date": "2025-05-12",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=2966s"
+    }
+   ]
+  }
+ ],
+ "unanswered": [
+  {
+   "theme": "ai_job_fear",
+   "idea": "Fixture episode idea: how a PM measures where they stand against AI",
+   "why": "Fixture reason: most mentions get no concrete fix."
+  },
+  {
+   "theme": "eval_confusion",
+   "idea": "Fixture episode idea: an eval plan from scratch, live",
+   "why": "Fixture reason: guests name the problem, few show the work."
+  },
+  {
+   "theme": "pricing",
+   "idea": "Fixture episode idea: who should own pricing at a 50-person startup",
+   "why": "Fixture reason: raised often, answered rarely."
+  }
+ ]
+}

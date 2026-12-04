@@ -1,0 +1,24 @@
+{
+ "fixture": true,
+ "generated": "2026-12-03",
+ "open_ended": {
+  "n_docs": 120,
+  "n_episodes": 46,
+  "sonnet_rate": 0.56,
+  "opus_rate": 0.59,
+  "neither": 43
+ },
+ "principle_in_context": {
+  "hits": 22,
+  "n": 23
+ },
+ "unique_points_rate": 0.71,
+ "grader_agreement": 0.9,
+ "principles_gain_points": 6.7,
+ "docs_kept": 8,
+ "docs_dropped": 0,
+ "leak_check": {
+  "rate": 0.14,
+  "chance": 0.125
+ }
+}
