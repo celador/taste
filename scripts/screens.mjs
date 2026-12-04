@@ -14,13 +14,13 @@ const out = resolve(root, "docs/screens");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-const server = spawn(process.execPath, ["scripts/serve.mjs", "--port", String(PORT)], { cwd: root, stdio: "ignore" });
+const server = spawn(process.execPath, ["scripts/serve.mjs", "--port", String(PORT), "--gap", "0"], { cwd: root, stdio: "ignore" });
 try {
   for (let i = 0; i < 50; i++) {
     if (await fetch(base).then(() => true, () => false)) break;
     await new Promise((r) => setTimeout(r, 100));
   }
-  const r = spawnSync(process.execPath, ["scripts/capture.mjs", "--base", base, "--out", out, "--schemes", "light"], {
+  const r = spawnSync(process.execPath, ["scripts/capture.mjs", "--base", base, "--out", out, "--schemes", "light", "--seed", "12"], {
     cwd: root,
     stdio: "inherit",
   });

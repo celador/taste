@@ -9,7 +9,7 @@ const base = i > 0 ? process.argv[i + 1] : "http://127.0.0.1:4780";
 const browser = await chromium.launch({ headless: true });
 let worst = 0;
 for (const width of [390, 1440]) {
-  for (const path of ["/", "/how/", "/pain/"]) {
+  for (const path of ["/", "/leaderboard/", "/how/", "/pain/"]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
     await page.route(/\.woff2$/, async (r) => {

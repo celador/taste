@@ -62,9 +62,21 @@ export function scoreLine(score, who) {
   return parts.join(" ");
 }
 
-export function shareText(score, tagline, url = SITE_URL) {
+// extra: lines that go just above the link (the leaderboard rank, once there is one).
+export function shareText(score, tagline, url = SITE_URL, extra = []) {
   const squares = score.perDoc.map((p) => (p.caught ? "🟩" : "🟥")).join("");
-  return [descriptor(score.total, tagline), squares, scoreLine(score, "I"), url].join("\n");
+  return [descriptor(score.total, tagline), squares, scoreLine(score, "I"), ...extra, url].join("\n");
+}
+
+// The live scoreboard during a round: guest points caught on the first `upto` documents.
+export function roundHits(docs, picks, models, upto) {
+  const out = { you: 0 };
+  for (const m of models) out[m] = 0;
+  for (const d of docs.slice(0, upto)) {
+    if (isCaught(d, picks[d.id] || [])) out.you += 1;
+    for (const m of models) if (d.claude[m]?.hit) out[m] += 1;
+  }
+  return out;
 }
 
 // history: [{ id, type_label, caught }] across every round played.

@@ -104,6 +104,11 @@ async function round({ label, width, countsDown = false, pattern = [true, false,
       await snap("reveal");
     }
     played.push({ doc, caught: pattern[i] });
+    const you = played.filter((p) => p.caught).length;
+    const sb = await page
+      .waitForFunction((n) => document.querySelector('.sb-who[data-who="you"] .sb-v')?.textContent === String(n), you, { timeout: 3000 })
+      .then(() => true, () => false);
+    check(sb, `${label}: ${id} live scoreboard counts up to You ${you}`);
     await page.locator("#next").click();
   }
   await page.locator('#app[data-step="done"]').waitFor();
@@ -145,6 +150,12 @@ results.down = await round({ label: "count down 390", width: 390, countsDown: tr
   check((await page.title()).startsWith("The Taste Game: "), "/how/: title");
   await page.goto(`${base}/pain/`);
   check((await page.title()).startsWith("The Taste Game: "), "/pain/: title");
+  await page.goto(`${base}/leaderboard/`);
+  check((await page.title()).startsWith("The Taste Game: "), "/leaderboard/: title");
+  const opus = await page.locator('.lb-row[data-who="opus"]').count();
+  check(opus === 1, "/leaderboard/: Claude Opus pinned row");
+  const head = (await page.locator("h1").textContent()).replace(/\s+/g, " ");
+  check(/out-judging Claude Opus|passed Claude Opus yet/.test(head), `/leaderboard/: headline "${head}"`);
   await ctx.close();
 }
 await browser.close();

@@ -17,6 +17,8 @@ not_found_handling = "none"
 # Live player count. "on" or "off"; off hides the percentages and writes nothing.
 [vars]
 COUNTS = "on"
+# Leaderboard (/api/player, /api/leaderboard, /leaderboard/). "off" hides it; the game plays as before.
+BOARD = "on"
 
 # Created with: npx wrangler d1 create taste; schema applied with
 # npx wrangler d1 migrations apply taste --remote

@@ -1,12 +1,16 @@
 // The Taste Game: the game. Intro → (read → pick → reveal) × 5 → score card.
 // At 1000 px and wider the document and the options share the pick screen; the read step is phones only.
-// Progress lives in localStorage only. The count endpoint is optional: any failure hides percentages.
+// Progress lives in localStorage. The count endpoint is optional: any failure hides percentages.
+// The leaderboard is optional too: a player who joins gets a random token (localStorage) and their
+// answers go to the server, which scores them itself. Any API failure leaves the game as it was.
 import { MIN_ANSWERS_FOR_PCT, PODCAST_NAME, PODCAST_URL, modelName } from "../lib/config.js";
-import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally } from "../lib/game.js";
+import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally, roundHits } from "../lib/game.js";
+import { MIN_DOCS, NAME_MAX, cleanName, newToken, neededText, rankLine, pct } from "../lib/board.js";
 import { revealHeadline, missedLabel, mapRows, viewStep, docRows } from "../lib/reveal.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 
 const KEY = "taste:v1";
+const PKEY = "taste:player"; // { token, name } once the player has joined the leaderboard
 const app = document.getElementById("app");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -20,6 +24,10 @@ let byId;
 let models;
 let counts = null; // { [docId]: { answered, caught } } only when the live count is on and answering
 let state = load();
+let player = loadPlayer();
+let lb = null; // the last leaderboard read: { ok: false } or { ok: true, board }
+let boardReady = null; // the read started when the last answer of a round went in
+let joinOpen = false; // the score card's name form, for players who already joined (rename)
 
 function load() {
   try {
@@ -31,6 +39,20 @@ function load() {
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {}
+}
+function loadPlayer() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PKEY));
+    if (p && typeof p.token === "string" && typeof p.name === "string") return p;
+  } catch {}
+  return null;
+}
+function savePlayer(p) {
+  player = p;
+  try {
+    if (p) localStorage.setItem(PKEY, JSON.stringify(p));
+    else localStorage.removeItem(PKEY);
   } catch {}
 }
 
@@ -46,16 +68,42 @@ async function fetchCounts() {
   } catch {}
 }
 
-function postAnswer(doc, caught) {
+// Sends the picks (the server works out whether they caught the point). With a token, the answer
+// also goes on the player's leaderboard record.
+async function postAnswer(doc, picks) {
   if (state.posted.includes(doc.id)) return;
   state.posted.push(doc.id);
   save();
-  fetch("/api/answer", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ doc: doc.id, caught }),
-    keepalive: true,
-  }).catch(() => {});
+  try {
+    const r = await fetch("/api/answer", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(player ? { doc: doc.id, picks, token: player.token } : { doc: doc.id, picks }),
+      keepalive: true,
+    });
+    if (r.status === 200) {
+      const b = await r.json();
+      if (b.reason === "unknown_player") savePlayer(null);
+    }
+  } catch {}
+}
+
+const timeout = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+async function fetchBoard() {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    const q = player ? `?me=${encodeURIComponent(player.token)}` : "";
+    const r = await fetch(`/api/leaderboard${q}`, { signal: ctl.signal, cache: "no-store" });
+    clearTimeout(timer);
+    const b = await r.json();
+    if (!r.ok || !b || b.enabled !== true) return (lb = { ok: false });
+    if (player && b.found === false) savePlayer(null); // removed from the board: play on as a guest
+    return (lb = { ok: true, board: b });
+  } catch {
+    return (lb = { ok: false });
+  }
 }
 
 // ---------- flow ----------
@@ -86,21 +134,36 @@ function lockIn() {
   if (picks.length !== game.pick_count) return;
   const caught = isCaught(doc, picks);
   if (!state.seen.includes(doc.id)) state.seen.push(doc.id);
-  state.history.push({ id: doc.id, type_label: doc.type_label, caught });
-  postAnswer(doc, caught);
+  // The picks are kept so the server can re-score this answer if the player joins the leaderboard later.
+  state.history.push({ id: doc.id, type_label: doc.type_label, caught, picks: [...picks], at: Date.now() });
+  const sent = postAnswer(doc, picks);
+  if (r.idx + 1 === r.ids.length) boardReady = sent.then(fetchBoard);
   go("reveal");
 }
 
-function next() {
+async function next() {
   const r = state.round;
   if (r.idx + 1 < r.ids.length) {
     r.idx += 1;
     go("read");
   } else {
+    // The score card shows the leaderboard line, so wait briefly for it rather than move the page later.
+    const btn = app.querySelector("#next");
+    if (btn) btn.disabled = true;
+    const got = await Promise.race([boardReady || fetchBoard(), timeout(2500).then(() => null)]);
+    lb = got || { ok: false };
+    boardReady = null;
     state.rounds += 1;
+    joinOpen = false;
     go("done");
   }
 }
+
+// Documents this browser answered with picks it kept: what a join would send for re-scoring.
+const localAnswers = () => {
+  const seen = new Set();
+  return state.history.filter((h) => Array.isArray(h.picks) && !seen.has(h.id) && seen.add(h.id));
+};
 
 // ---------- screens ----------
 const pickWord = () =>
@@ -112,7 +175,50 @@ const pickHead = () =>
 const dot = '<i aria-hidden="true">·</i>';
 
 function meta(r, doc) {
-  return `<p class="meta progress"><span>Document ${r.idx + 1} of ${r.ids.length}</span>${dot}<span>${esc(doc.type_label)}</span>${dot}<span class="fictional">Fictional, written for this test</span></p>`;
+  return `<p class="meta progress"><span>${esc(doc.type_label)}</span>${dot}<span class="fictional">Fictional, written for this test</span></p>`;
+}
+
+// The live scoreboard on the read, pick and reveal screens. On a reveal it shows the score before
+// this document and counts up to the new one (animateScore).
+function scoreboard(r, step) {
+  const docs = r.ids.map((id) => byId.get(id));
+  const before = roundHits(docs, r.picks, models, r.idx);
+  const after = step === "reveal" ? roundHits(docs, r.picks, models, r.idx + 1) : before;
+  const who = ["you", ...models];
+  const sr = `Document ${r.idx + 1} of ${r.ids.length}. Guest points caught this round: ${who
+    .map((k) => `${k === "you" ? "you" : modelName(k)} ${after[k]}`)
+    .join(", ")}.`;
+  const cells = who
+    .map(
+      (k) =>
+        `<span class="sb-who" data-who="${k}"><span class="sb-name">${esc(short(k))}</span><b class="sb-v" data-from="${before[k]}" data-to="${after[k]}">${before[k]}</b></span>`,
+    )
+    .join(`<i class="sb-dot" aria-hidden="true">·</i>`);
+  return `<div class="scoreboard" data-doc="${r.idx + 1}"><p class="sr-only">${esc(sr)}</p><span class="sb-doc" aria-hidden="true">Doc <b>${r.idx + 1}</b> of ${r.ids.length}</span><span class="sb-score" aria-hidden="true">${cells}</span></div>`;
+}
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+function animateScore() {
+  for (const v of app.querySelectorAll(".sb-v")) {
+    const from = +v.dataset.from;
+    const to = +v.dataset.to;
+    if (to === from) continue;
+    if (REDUCED.matches) {
+      v.textContent = String(to);
+      continue;
+    }
+    // Count up one step at a time, each step a short pop; the box keeps its size (tabular digits).
+    let n = from;
+    const tick = () => {
+      n += 1;
+      v.textContent = String(n);
+      v.classList.remove("up");
+      void v.offsetWidth;
+      v.classList.add("up");
+      if (n < to) setTimeout(tick, 220);
+    };
+    setTimeout(tick, 350);
+  }
 }
 
 function docCard(doc) {
@@ -120,7 +226,8 @@ function docCard(doc) {
 }
 
 function readScreen(r, doc) {
-  return `<h1 class="step-title">Read the <mark>document</mark></h1>
+  return `${scoreboard(r, "read")}
+<h1 class="step-title">Read the <mark>document</mark></h1>
 ${meta(r, doc)}
 ${docCard(doc)}
 <div class="act sticky"><button class="btn primary" id="to-pick" type="button">Pick ${esc(pickWord())}</button></div>`;
@@ -152,7 +259,8 @@ function pickSide(r, doc, wide) {
 }
 
 function pickScreen(r, doc, wide) {
-  return `<h1 class="step-title">${pickHead()}</h1>
+  return `${scoreboard(r, "pick")}
+<h1 class="step-title">${pickHead()}</h1>
 ${meta(r, doc)}
 <div class="${wide ? "cols" : "stack"}">
 ${wide ? docCard(doc) : ""}
@@ -194,7 +302,8 @@ function revealScreen(r, doc) {
     )
     .join("");
   const last = r.idx + 1 === r.ids.length;
-  return `<h1 class="step-title verdict ${m.hits.you ? "yes" : "no"}"><span class="lead">${esc(head.lead)}</span> <mark>${esc(head.mark)}</mark></h1>
+  return `${scoreboard(r, "reveal")}
+<h1 class="step-title verdict ${m.hits.you ? "yes" : "no"}"><span class="lead">${esc(head.lead)}</span> <mark>${esc(head.mark)}</mark></h1>
 ${meta(r, doc)}
 <div class="rcols">
 <section class="card win" aria-labelledby="wpw">
@@ -244,14 +353,17 @@ function scoreCard(r) {
     .join("");
   const line = scoreLine(score, "You");
   const cut = line.indexOf(".") + 1;
+  const me = lb?.ok && player ? lb.board.me : null;
+  const extra = me?.rank ? [rankLine(me)] : [];
   return `<section class="score-card">
 <h1 class="step-title score-line">${esc(line.slice(0, cut))} <mark>${esc(line.slice(cut).trim())}</mark></h1>
 <p class="meta"><span>Round done</span>${dot}<span>The guest's point, document by document</span></p>
 <div class="score-grid">
+${boardSection()}
 <section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
 <section class="card sec share">
 <h2>Your score, ready to paste</h2>
-<pre id="share-text">${esc(shareText(score, game.tagline))}</pre>
+<pre id="share-text">${esc(shareText(score, game.tagline, undefined, extra))}</pre>
 <div class="share-act"><button class="btn primary" id="copy" type="button">Copy your score</button><span class="copied" aria-live="polite"></span></div>
 </section>
 ${watch}
@@ -260,6 +372,80 @@ ${watch}
 </div>
 <div class="act"><button class="btn primary" id="again" type="button">Play another round</button></div>
 </section>`;
+}
+
+// The score card's leaderboard line: rank and catch rate, documents still needed, or the join form.
+function boardSection() {
+  const link = `<a class="lb-link" href="/leaderboard/">See the leaderboard</a>`;
+  const wrap = (inner, cls = "") =>
+    `<section class="card sec lb-sc${cls}" aria-labelledby="lb-h"><div class="lb-sc-main"><h2 id="lb-h">Leaderboard</h2>${inner}</div>${link}</section>`;
+  if (!lb?.ok) return wrap(`<p class="lb-sc-line">Leaderboard unavailable.</p>`, " down");
+  const b = lb.board;
+  const bench = b.rows.find((x) => x.claude === b.bench);
+  const benchTxt = bench ? ` ${esc(bench.name)}: ${pct(bench)}.` : "";
+  const me = player ? b.me : null;
+  if (me && !joinOpen) {
+    const as = `<p class="lb-as">Playing as <strong>${esc(me.name)}</strong>. <button type="button" class="link-btn" id="rename">Change name</button></p>`;
+    if (me.rank) {
+      return wrap(
+        `<p class="lb-sc-line"><span class="lb-big">#${me.rank}</span> of ${me.total.toLocaleString("en-US")} players, catching <strong>${pct(me)}</strong> (${me.caught} of ${me.answered}).${benchTxt}</p>${as}`,
+        " ranked",
+      );
+    }
+    return wrap(`<p class="lb-sc-line"><strong>${esc(neededText(me.answered))}.</strong>${benchTxt}</p>${as}`);
+  }
+  const n = localAnswers().length;
+  const lead = me
+    ? `Change the name next to your score.`
+    : n >= MIN_DOCS
+      ? `Your ${n} documents count as soon as you join.${benchTxt}`
+      : n
+        ? `${esc(neededText(n))}. Join now and the ${n} you played count.${benchTxt}`
+        : `${esc(neededText(n))}.${benchTxt}`;
+  return wrap(
+    `<p class="lb-sc-line">${lead}</p>
+<form class="join" id="join-form" novalidate><label for="join-name">${me ? "New name" : "Your name on the leaderboard"}</label><div class="join-row"><input id="join-name" name="name" type="text" maxlength="${NAME_MAX}" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="your GitHub handle" value="${me ? esc(me.name) : ""}"><button class="btn primary" type="submit" id="join">${me ? "Save" : "Join"}</button></div><p class="join-err" role="alert"></p></form>`,
+    " joining",
+  );
+}
+
+async function join(form) {
+  const input = form.querySelector("#join-name");
+  const err = form.querySelector(".join-err");
+  const btn = form.querySelector("#join");
+  const c = cleanName(input.value);
+  if (!c.ok) {
+    err.textContent = c.error;
+    input.focus();
+    return;
+  }
+  const token = player?.token || newToken();
+  const history = player ? [] : localAnswers().map((h) => ({ doc: h.id, picks: h.picks }));
+  btn.disabled = true;
+  err.textContent = "";
+  try {
+    const r = await fetch("/api/player", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, name: c.name, history }),
+    });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      err.textContent = b.error || (r.status === 429 ? "Too many tries. Wait a minute." : "Leaderboard unavailable.");
+      btn.disabled = false;
+      return;
+    }
+    savePlayer({ token, name: b.name });
+  } catch {
+    err.textContent = "Leaderboard unavailable.";
+    btn.disabled = false;
+    return;
+  }
+  joinOpen = false;
+  await fetchBoard();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
 
 function currentDoc() {
@@ -283,7 +469,10 @@ function render() {
     h.setAttribute("tabindex", "-1");
     h.focus({ preventScroll: true });
   }
-  if (step === "reveal") watchMap();
+  if (step === "reveal") {
+    watchMap();
+    animateScore();
+  }
 }
 
 function renderPicks() {
@@ -400,6 +589,19 @@ app.addEventListener("click", (e) => {
   else if (t.id === "next") next();
   else if (t.id === "again") startRound();
   else if (t.id === "copy") copyScore();
+  else if (t.id === "rename") {
+    joinOpen = true;
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    app.querySelector("#join-name")?.focus();
+  }
+});
+
+app.addEventListener("submit", (e) => {
+  if (e.target.id !== "join-form") return;
+  e.preventDefault();
+  join(e.target);
 });
 
 async function boot() {

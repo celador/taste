@@ -18,12 +18,17 @@ Claude Sonnet fully caught the guest's point on 56% and Claude Opus on 59%. On 4
 did.
 
 No install, no sign-up, no cookies, no model calls at play time. Progress stays in the player's
-browser (`localStorage`). The only server state is a per-document count of answers and catches.
+browser (`localStorage`). The server keeps a per-document count of answers and catches, and, for
+players who choose to join the leaderboard, a display name and their answers.
 
 - `/` the game: rounds of 5 documents, read → pick → reveal, then a score card with a text score
-  you can paste into a comment. At 1000 px and wider the document and the 8 options sit side by
+  you can paste into a comment. A small scoreboard ("Doc 3 of 5 · You 2 · Sonnet 1 · Opus 2") sits
+  on every step of a round and counts up on each reveal. At 1000 px and wider the document and the 8 options sit side by
   side; phones read first, then pick. Every player's first round opens with the same document
   (E009, a PQL definition); `/how/` says how Claude did on it.
+- [`/leaderboard/`](https://taste.elier.ai/leaderboard/) players ranked by catch rate (guest points
+  caught ÷ documents answered, every round counted; on the board after 10 documents), with Claude
+  Sonnet and Claude Opus pinned at their results on all 120 documents.
 - [`/how/`](https://taste.elier.ai/how/) how it was measured, with every number and the limits.
 - [`/pain/`](https://taste.elier.ai/pain/) the Pain Index: what 166 episodes say hurts for PMs,
   and episode ideas for the pains that rarely get a concrete fix.
@@ -77,10 +82,12 @@ needs the transcripts, which are not in this repo.
 | `data/game.json`, `data/pain.json`, `data/how.json` | What the site reads, generated from `data/export/` by `scripts/map-export.mjs` (`docs/data-contract.md`) |
 | `data/episode_ideas.json` | The episode-idea lines on `/pain/` |
 | `scripts/replay_claude.py` | Replays Claude on the game from `data/export/` |
-| `src/lib/` | Game logic (scoring, round drawing, share text, tally), data checks, clip times, config (`HOST`) |
+| `src/lib/` | Game logic (scoring, round drawing, share text, tally), the leaderboard (`board.js`: catch rate, order, Claude's rows, names, tokens; `board-html.js`: its rows), data checks, clip times, config (`HOST`) |
 | `src/client/app.js` | The game in the browser |
-| `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` |
-| `src/worker.js` | Cloudflare Worker: static assets, `GET /api/counts`, `POST /api/answer` |
+| `src/client/leaderboard.js` | Marks the player's own row on `/leaderboard/` |
+| `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` and the `/leaderboard/` shell |
+| `src/worker.js` | Cloudflare Worker: static assets, `GET /api/counts`, `POST /api/answer`, `POST /api/player`, `GET /api/leaderboard`, and `/leaderboard/` rendered with the board |
+| `migrations/` | D1 schema: `doc_counts` (the live count), `players` and `answers` (the leaderboard) |
 | `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `cls.mjs` (layout shift while fonts load), `screens.mjs`, `og.mjs`, `entry-images.mjs` + `gif-frames.mjs` (stills and GIF frames for posts, never the first document) |
 | `static/fonts/` | Inter and Oswald, self-hosted (SIL Open Font License, licence files beside them); no font or script requests to third parties |
 | `test/`, `e2e/` | Unit, build, Worker and number-traceability tests; headless end-to-end tests |
@@ -139,6 +146,32 @@ fails. A document shows "N% of players caught this" once it has 30 answers. Stor
 `POST /api/answer` accepts same-origin posts for known documents only, bodies under 200 bytes, and
 goes through the Workers rate limiter (20 per minute per client, held in Cloudflare's edge memory,
 never stored by the site). Worker logs are off.
+
+**Leaderboard:** `BOARD = "on"` in `wrangler.toml` (`"off"` hides it; the game plays as before, and
+it does the same on its own if D1 or the API fails: the board page says "Leaderboard unavailable").
+Joining is optional. The browser makes a random 32-byte token and keeps it in `localStorage`; the
+server stores `players (id, token_hash = sha256(token), name, name_key, created_at)` and `answers
+(player_id, doc_id, picks, caught, answered_at)`. No IP addresses, no cookies, no email.
+
+- `POST /api/player {token, name, history}` joins (or, with a known token, renames). Names: 2-24
+  letters, digits, `_`, `-` or spaces, unique ignoring case, a small blocklist, Claude's names
+  reserved. `history` is the browser's earlier answers (`{doc, picks}`); the Worker re-scores each.
+- `POST /api/answer {doc, picks, token?}` is the count endpoint; with a token the answer also goes on
+  the player's record. The Worker works out `caught` from the picks and its own answer key (the
+  deploy's `data/game.json`); a `caught` flag from the browser is ignored. Exactly 3 valid option
+  ids; each document counts once per player (first answer wins); an answer less than 15 s after the
+  same player's previous one gets a 429. Same origin check and rate limit as before.
+- `GET /api/leaderboard?me=<token>`: the top 100 with Claude's two rows, how many players rank above
+  Claude Opus, and the asking player's rank even outside the top 100. The board is cached 30 s per
+  Worker instance; the asking player's own numbers are always read fresh.
+
+Delete a player (their name and answers) by name, case-insensitive:
+
+```bash
+npx wrangler d1 execute taste --remote --command "DELETE FROM answers WHERE player_id IN (SELECT id FROM players WHERE name_key = lower('NAME')); DELETE FROM players WHERE name_key = lower('NAME');"
+```
+
+`lower()` in SQLite only folds A-Z; for a name with accented capitals, type `NAME` in lower case.
 
 **Moving to another domain:** set `HOST` in `src/lib/config.js` and add the old host to
 `LEGACY_HOSTS`; add a route for the new host in `wrangler.toml` and keep the old one; build and

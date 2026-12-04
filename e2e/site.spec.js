@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { built, blockYouTube, startFresh, playDoc, noSidewaysScroll } from "./helpers.js";
 
 const game = built();
-const PAGES = ["/", "/how/", "/pain/"];
+const PAGES = ["/", "/leaderboard/", "/how/", "/pain/"];
 const WIDTHS = [390, 500, 1280];
 const CREDIT = 'a.credit-link[href="https://www.news.aakashg.com"]';
 

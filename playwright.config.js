@@ -13,7 +13,7 @@ export default defineConfig({
     { name: "laptop", use: { viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: "node scripts/serve.mjs --port 4783",
+    command: "node scripts/serve.mjs --port 4783 --gap 0",
     url: "http://127.0.0.1:4783/",
     reuseExistingServer: false,
     stdout: "ignore",

@@ -2,7 +2,10 @@
 // The screenshot matrix: every screen at 390 and 1440 px, system light and system dark.
 //   node scripts/capture.mjs --base http://127.0.0.1:4780 --out <dir> [--widths 390,1440] [--schemes light,dark]
 // Screens: intro, read (phones only; wide screens go straight to pick), pick (2 picked), reveal (caught,
-// on the 2nd document so it is never the shared first document), reveal-missed (3rd document), score, how, pain.
+// on the 2nd document so it is never the shared first document), reveal-missed (3rd document), score
+// (with the leaderboard join form), score-ranked (after joining and a second round), leaderboard, how, pain.
+// The server needs --gap 0 (two rounds are played in seconds). --seed N adds N sample players first, so
+// the leaderboard has rows around yours; they are named "sample-player-N".
 // Headless Chromium only; YouTube is blocked, so the clip thumbnail shows as a dark box.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -17,9 +20,25 @@ const schemes = (args.schemes || "light,dark").split(",");
 const only = args.only ? args.only.split(",") : null;
 const blockYT = args["allow-youtube"] !== "1";
 mkdirSync(out, { recursive: true });
+const seed = Number(args.seed || 0);
 
 const game = await (await fetch(`${base}/data/game.json`, { headers: { "user-agent": "Mozilla/5.0" } })).json();
-const browser = await chromium.launch({ headless: true });
+// Sample players for the screenshots: a join plus their answers, through the real API.
+const post = (path, body) =>
+  fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify(body) });
+for (let p = 1; p <= seed; p++) {
+  const token = `sample_player_token_${String(p).padStart(3, "0")}_${"s".repeat(24)}`;
+  const n = 10 + (p % 3) * 5;
+  const rate = [0.9, 0.55, 0.8, 0.6, 0.7, 0.45, 0.85, 0.5, 0.65, 0.75][p % 10];
+  const history = game.docs.slice(p, p + n).map((d, i) => {
+    const others = d.options.map((o) => o.id).filter((o) => o !== d.answer);
+    return { doc: d.id, picks: i < Math.round(rate * n) ? [d.answer, others[0], others[1]] : others.slice(0, 3) };
+  });
+  const r = await post("/api/player", { token, name: `sample-player-${p}`, history });
+  if (![200, 201, 409].includes(r.status)) throw new Error(`seed ${p}: ${r.status}`);
+}
+
+const browser = await chromium.launch({ headless: true, args: ["--mute-audio"] });
 const shots = [];
 try {
   for (const width of widths) {
@@ -34,7 +53,6 @@ try {
       });
       const page = await ctx.newPage();
       if (blockYT) await page.route(/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/, (r) => r.abort());
-      await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
       const tag = `${width}-${scheme}`;
       const shot = async (name, full = true) => {
         if (only && !only.includes(name)) return;
@@ -51,7 +69,7 @@ try {
       await page.locator("#start:not([disabled])").waitFor();
       await shot("1-intro");
       await page.locator("#start").click();
-      for (let i = 0; i < 5; i++) {
+      const play = async (i) => {
         const id = await page.locator("#app").getAttribute("data-doc-id");
         const doc = game.docs.find((d) => d.id === id);
         if ((await page.locator("#app").getAttribute("data-step")) === "read") {
@@ -68,11 +86,28 @@ try {
         }
         await page.locator(`[data-option-id="${picks.at(-1)}"]`).click();
         await page.locator("#lock").click();
-        if (i === 1) await shot("4-reveal");
+        if (i === 1) {
+          await page.waitForTimeout(900); // the scoreboard's count-up
+          await shot("4-reveal");
+        }
         if (i === 2) await shot("4-reveal-missed");
         await page.locator("#next").click();
-      }
+      };
+      for (let i = 0; i < 5; i++) await play(i);
+      await page.locator('#app[data-step="done"]').waitFor();
       await shot("5-score");
+      // Join the leaderboard, play a second round, see the rank.
+      await page.locator("#join-name").fill(`jane_pm_${width}`);
+      await page.locator("#join").click();
+      await page.locator(".lb-as").waitFor();
+      await page.locator("#again").click();
+      for (let i = 5; i < 10; i++) await play(i);
+      await page.locator('#app[data-step="done"]').waitFor();
+      await page.locator(".lb-sc.ranked").waitFor();
+      await shot("5-score-ranked");
+      await page.goto(`${base}/leaderboard/`);
+      await page.locator(".lb-row.me").waitFor();
+      await shot("8-leaderboard");
       await page.goto(`${base}/how/`);
       await shot("6-how");
       await page.goto(`${base}/pain/`);

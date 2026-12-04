@@ -2,6 +2,8 @@
 import { marked } from "marked";
 import { NAME, SITE_URL, REPO_URL, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, modelName } from "../lib/config.js";
 import { descriptor } from "../lib/game.js";
+import { MIN_DOCS, MIN_ROUNDS } from "../lib/board.js";
+import { unavailableHtml } from "../lib/board-html.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 
 export const esc = (s) =>
@@ -21,6 +23,7 @@ function layout({ path, title, description, body, fixture, scripts = "" }) {
   const url = `${SITE_URL}${path}`;
   const nav = [
     ["/", "Play"],
+    ["/leaderboard/", "Leaderboard"],
     ["/how/", "How we measured"],
     ["/pain/", "Pain Index"],
   ]
@@ -61,7 +64,7 @@ ${body}
 <footer class="site-foot">
 <p class="credit"><b>${NAME}</b> | ${CREDIT}. Quotes are a guest's own words, linked to the moment they said them.</p>
 <p>Not affiliated with or endorsed by the podcast, its guests or Anthropic.</p>
-<p>No sign-up, no cookies. Your progress stays in this browser. <a href="${REPO_URL}">Code and data</a></p>
+<p>No sign-up, no cookies. Your progress stays in this browser unless you join the leaderboard. <a href="${REPO_URL}">Code and data</a></p>
 </footer>
 </div>
 ${scripts}
@@ -181,6 +184,12 @@ ${otherLine}
 <p>Documents kept: ${how.docs_kept} of ${how.docs_kept + how.docs_dropped}. ${how.docs_dropped ? `${how.docs_dropped} were dropped` : "None were dropped"}. The drop rules were set before Claude played: a document goes if it has fewer than 7 distinct other problems, or if a blind check finds another option that makes the guest's point and no replacement is left.</p>
 ${leakLine}
 </section>
+
+<section class="card sec" id="leaderboard">
+<h2>Leaderboard</h2>
+<p>Your leaderboard score is your catch rate: the guest's points you caught divided by the documents you answered, across every round you play. Each document counts once, your first answer. You appear on <a href="/leaderboard/">the leaderboard</a> after ${MIN_DOCS} documents (${MIN_ROUNDS} rounds). Ties go to whoever answered more documents, then to whoever got there first. The rows for ${models.map((m) => esc(modelName(m))).join(" and ")} are their results in this game on all ${n} documents. The server scores every answer from your picks.</p>
+<p>Joining is optional. It stores the name you type, your answers (document, picks, whether you caught the point, when) and a fingerprint of a random key kept in your browser. No email, no IP address, no cookies.</p>
+</section>
 </div>
 <div class="how-col">
 
@@ -216,6 +225,24 @@ ${leakLine}
     description: `How ${NAME} measures Claude Sonnet and Opus against points made by guests on The Growth Podcast: the game, the open-ended test, the limits.`,
     body,
     fixture,
+  });
+}
+
+// ---------- /leaderboard/ ----------
+// A shell: the Worker fills the board in between <!--LB--> and <!--/LB--> on every request, so the
+// page needs no script to show it. Served as is (no Worker), it says the board is unavailable.
+export function leaderboardPage(game, { fixture }) {
+  const body = `<article class="lb">
+<!--LB-->${unavailableHtml}<!--/LB-->
+<p class="lb-foot">How the score works and what is stored: <a href="/how/#leaderboard">How we measured</a>.</p>
+</article>`;
+  return layout({
+    path: "/leaderboard/",
+    title: `${NAME}: leaderboard. Who out-judges Claude?`,
+    description: `Players ranked by how often they catch the point a guest on The Growth Podcast called out, next to Claude Sonnet and Claude Opus on all ${game.docs.length} documents.`,
+    body,
+    fixture,
+    scripts: '<script type="module" src="/static/client/leaderboard.js"></script>',
   });
 }
 

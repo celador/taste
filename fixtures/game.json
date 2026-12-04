@@ -10,18 +10,18 @@
   "opus": "fixture-opus-version"
  },
  "summary": {
-  "n_docs": 8,
+  "n_docs": 16,
   "sonnet": {
-   "hits": 5,
-   "rate": 0.625,
+   "hits": 8,
+   "rate": 0.5,
    "ci95": [
     0.0,
     1.0
    ]
   },
   "opus": {
-   "hits": 5,
-   "rate": 0.625,
+   "hits": 12,
+   "rate": 0.75,
    "ci95": [
     0.0,
     1.0
@@ -571,6 +571,550 @@
       "h"
      ],
      "hit": true
+    }
+   }
+  },
+  {
+   "id": "E200",
+   "type": "metrics_experiment",
+   "type_label": "Metrics / experiment plan",
+   "kind": "Beta plan",
+   "context": "Ledgerly, a bookkeeping-automation app for freelancers and small agencies that auto-categorizes bank transactions and generates quarterly tax estimates.",
+   "body_md": "## Ledgerly Tax Estimates v1 – Beta Validation Plan\n\n**Owner:** Priya Raman (PM) | **Eng:** Marcus Lee | **Design:** Tomi Adeyemi\n**Beta window:** Jan 12 – Feb 20, 2027 (6 weeks) | **Status:** Draft v2\n\n### Objective\nValidate that auto-generated quarterly tax estimates are accurate enough and useful enough to ship to all Ledgerly users ahead of the April 15 estimated-payment deadline.\n\n### Participants\n- 150 beta users, recruited from the existing Ledgerly user base (active in the last 60 days, US-based, 1099 income) plus 50 from the waitlist\n- Access: free, opt-in via in-app invite; no cost or commitment\n- Stratify by income band (<$50k, $50–120k, >$120k) and by entity type (sole prop vs. single-member LLC)\n\n### Data collection\n- Week 1 and week 5 in-app survey (5 questions, NPS-style plus open text)\n- 8 moderated 30-minute interviews, recruited from survey respondents who opt in\n- Slack channel (#ledgerly-beta) for bug reports and questions\n\n### Metrics\n| Metric | Target | Source |\n|---|---|---|\n| Survey response rate | ≥ 60% | In-app survey |\n| \"Estimate matched my accountant's figure\" (self-reported, within 5%) | ≥ 75% | Week 5 survey |\n| Beta NPS | ≥ 40 | Week 5 survey |\n| Users who open the estimate screen ≥ 3 times | ≥ 50% | Amplitude |\n| Critical bugs (wrong tax figure) | 0 open at exit | Jira |\n\n### Go / no-go (Feb 24)\nShip if the accuracy and NPS targets are met and there are no open critical bugs. If NPS lands between 30 and 40, extend by 2 weeks and revisit the estimate-explainer UX.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Survey response target is too low to trust the results"
+    },
+    {
+     "id": "b",
+     "text": "No control group to compare estimate accuracy against"
+    },
+    {
+     "id": "c",
+     "text": "Free opt-in beta measures opinions, not whether people would pay"
+    },
+    {
+     "id": "d",
+     "text": "Six weeks is too short to cover a full tax quarter"
+    },
+    {
+     "id": "e",
+     "text": "Interviews are recruited only from people who answered surveys"
+    },
+    {
+     "id": "f",
+     "text": "Accuracy is self-reported instead of checked against real filings"
+    },
+    {
+     "id": "g",
+     "text": "No plan for users in states with their own tax rules"
+    },
+    {
+     "id": "h",
+     "text": "Go/no-go date leaves little time before the April deadline"
+    }
+   ],
+   "answer": "c",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest A",
+   "quote": "Fixture quote, made up for layout: Charging for a beta tells you more than any survey.",
+   "episode_title": "Fixture episode title number 1",
+   "episode_date": "2024-10-01",
+   "clip_url": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=5893s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "c",
+      "a",
+      "b"
+     ],
+     "hit": true
+    },
+    "opus": {
+     "picks": [
+      "e",
+      "c",
+      "f"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E201",
+   "type": "prd_spec",
+   "type_label": "PRD",
+   "kind": "Eval plan section",
+   "context": "LedgerLens, an AI assistant inside a small-business accounting app (Brightbook) that answers natural-language questions about a user's invoices, expenses and cash flow.",
+   "body_md": "## 7. Evaluation Plan: Ask Ledger (v1)\n\n**Owner:** Priya Raman (PM) | **Eng:** Tomas Wei | **Data/ML:** Alicia Burke\n**Last updated:** Nov 19, 2026\n\n### 7.1 Goals\nAsk Ledger answers natural-language questions about a customer's own books. We need confidence that answers are correct, grounded in the user's data, and clearly worded before GA in January.\n\n### 7.2 Eval dataset\n- 600 question/answer pairs drawn from anonymized beta sessions (Sept–Oct), labeled by two Brightbook accountants.\n- Coverage by query type:\n  - Lookups (e.g. \"What did I invoice Harlow Dental in March?\") – 35%\n  - Aggregations (totals, averages by category or period) – 30%\n  - Comparisons (quarter over quarter, vendor vs. vendor) – 20%\n  - Forecast/\"what if\" questions – 10%\n  - Out-of-scope (tax advice, legal questions) – 5%\n- Dataset is versioned in the `ledgerlens-evals` repo and refreshed quarterly.\n\n### 7.3 Methodology\n- Numeric answers are scored by exact match against SQL ground truth, with rounding to the cent.\n- Free-text explanations are scored by an LLM judge using the rubric in Appendix B (groundedness, clarity, tone), with 10% spot-checked by a human.\n- Evals run nightly on the main branch and on every prompt or model change.\n\n### 7.4 Reporting\n- Results are posted to the #ledgerlens-evals Slack channel and the weekly quality dashboard, broken down by query type.\n- Alicia reviews regressions in the Thursday quality sync, and the team discusses whether any change needs follow-up work.\n- Beta feedback (thumbs up/down) is reviewed alongside eval results to spot gaps the dataset misses.\n\n### 7.5 Open questions\n- Should we add multi-currency accounts to the dataset before GA?\n- Do we need a separate judge model from the one used in production?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Dataset is too small for five different query types"
+    },
+    {
+     "id": "b",
+     "text": "LLM judge rubric is not shared with the team"
+    },
+    {
+     "id": "c",
+     "text": "Only 10% of judge scores get a human spot-check"
+    },
+    {
+     "id": "d",
+     "text": "No owner named for fixing regressions"
+    },
+    {
+     "id": "e",
+     "text": "No pass mark or accuracy bar that blocks launch"
+    },
+    {
+     "id": "f",
+     "text": "Out-of-scope questions are only 5% of the set"
+    },
+    {
+     "id": "g",
+     "text": "Quarterly refresh is too slow for a fast-moving product"
+    },
+    {
+     "id": "h",
+     "text": "Reporting by Slack channel will be ignored"
+    }
+   ],
+   "answer": "e",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest B",
+   "quote": "Fixture quote, made up for layout: An eval without a number that blocks release is just a report.",
+   "episode_title": "Fixture episode title number 2",
+   "episode_date": "2026-02-19",
+   "clip_url": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=2749s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "e",
+      "a",
+      "b"
+     ],
+     "hit": true
+    },
+    "opus": {
+     "picks": [
+      "d",
+      "e",
+      "f"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E202",
+   "type": "writing_communication",
+   "type_label": "Writing / communication",
+   "kind": "Status email",
+   "context": "RouteWise, a B2B fleet-routing and dispatch SaaS from Haulr Systems, mid-rollout of a new auto-rebalance feature for dispatchers.",
+   "body_md": "**Subject: RouteWise Auto-Rebalance – Weekly Update (Nov 25)**\n\n**To:** Exec staff, CS leadership, Sales leads\n**From:** Priya Raman, Senior PM, Dispatch\n\n**Summary:** Auto-Rebalance beta is live with 14 of 20 planned customers. Overall status: Yellow.\n\n**Progress this week**\n- Onboarded 4 more beta accounts (Northline Freight, Carter & Sons, two regional grocers).\n- Shipped fix for duplicate stop reassignment (RW-2291). Dispatcher override now persists across re-optimization runs.\n- Median rebalance computation time dropped from 11.2s to 6.8s on routes under 150 stops.\n\n**Metrics (14 beta accounts, 9 days of data)**\n- Dispatcher acceptance of suggested rebalances: 61% (target 70%)\n- Avg. miles saved per rebalanced route: 4.3\n- Support tickets tied to feature: 17, down from 26 last week\n\n**Risks / open items**\n1. **Large-route latency.** Routes over 400 stops still time out intermittently. Eng is profiling; fix is in progress.\n2. **Q1 GA date.** Sales asked whether we can still commit to Jan 20 GA for the enterprise tier. I don't know yet, so I can't give you an answer on this one.\n3. **Telematics integration.** Samsara data sync for two accounts is delayed by the vendor.\n\n**Next week**\n- Finish onboarding the remaining 6 beta accounts.\n- Ship acceptance-rate dashboard to CS (owner: Marcus Lee).\n- Rebalance UX tweak: show estimated savings before the dispatcher confirms.\n\nI'll send another update next Tuesday. Reach out with any questions.\n\nPriya",
+   "options": [
+    {
+     "id": "a",
+     "text": "Email is too long for a weekly update"
+    },
+    {
+     "id": "b",
+     "text": "Says \"I don't know\" without saying what is known or when"
+    },
+    {
+     "id": "c",
+     "text": "Buries the latency problem below routine wins"
+    },
+    {
+     "id": "d",
+     "text": "Does not name who owns the open GA decision"
+    },
+    {
+     "id": "e",
+     "text": "Uses internal jargon customers' teams will not follow"
+    },
+    {
+     "id": "f",
+     "text": "No link to the dashboard behind the numbers"
+    },
+    {
+     "id": "g",
+     "text": "Asks for no decision from the readers"
+    },
+    {
+     "id": "h",
+     "text": "Mixes two customer rollouts in one thread"
+    }
+   ],
+   "answer": "b",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest C",
+   "quote": "Fixture quote, made up for layout: Unknowns are fine. Say what you know and when you will know more.",
+   "episode_title": "Fixture episode title number 3",
+   "episode_date": "2024-10-23",
+   "clip_url": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=2966s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "b",
+      "a",
+      "c"
+     ],
+     "hit": true
+    },
+    "opus": {
+     "picks": [
+      "e",
+      "b",
+      "f"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E203",
+   "type": "prototype_design",
+   "type_label": "Prototype / design",
+   "kind": "Prototype plan",
+   "context": "Brightpath Learning, an ed-tech startup building \"Tally\", a mobile math-practice app for kids.",
+   "body_md": "**Tally v0 Prototype Plan: Kids' Math Practice App**\nOwner: Dana Reyes (PM) | Design: Marcus Li | Eng: Priya S. | Target: clickable prototype by Dec 12, 2026\n\n**Goal**\nValidate that a gamified math-practice app keeps kids engaged and improves fluency on core operations.\n\n**Target user**\nKids who need to practice math.\n\n**Prototype scope (must-haves)**\n1. Practice modes: addition, subtraction, multiplication, division\n2. Adaptive difficulty that adjusts after every 5 questions\n3. Rewards: stars, streak counter, unlockable avatar items\n4. Timed challenge mode with leaderboard\n5. Sound effects and celebratory animations on correct answers\n6. Progress dashboard showing accuracy by operation\n7. Daily reminder push notifications\n\n**Out of scope for v0**\n- Word problems\n- Multiplayer\n- Content for geometry or fractions\n\n**Prototype fidelity**\nFigma, 14 screens, covering onboarding, a practice session, the reward screen, and the dashboard. Interactive hotspots only; no live adaptive logic. Question content hard-coded from a 40-item set.\n\n**Usability test plan**\n- 8 sessions, 30 min each, week of Dec 15\n- Recruit via our existing waitlist (n=212)\n- Tasks: complete onboarding, finish one 10-question practice round, find the dashboard, unlock an avatar item\n- Measures: task completion, time on task, self-reported fun (1–5 smiley scale), number of rounds kids ask to repeat\n\n**Success criteria**\n- 7 of 8 participants complete a practice round unaided\n- Average fun rating ≥ 4.0\n- At least 5 of 8 ask to play another round\n\n**Open questions**\n- Final app name and store listing copy\n- Whether the leaderboard should be global or friends-only",
+   "options": [
+    {
+     "id": "a",
+     "text": "Target user is \"kids who need math\", with no age or context"
+    },
+    {
+     "id": "b",
+     "text": "Prototype scope includes too many screens for one week"
+    },
+    {
+     "id": "c",
+     "text": "Test sessions are run by the designer who built it"
+    },
+    {
+     "id": "d",
+     "text": "No success measure for the prototype test"
+    },
+    {
+     "id": "e",
+     "text": "Only five test sessions are planned"
+    },
+    {
+     "id": "f",
+     "text": "No accessibility review before testing with kids"
+    },
+    {
+     "id": "g",
+     "text": "Parents' consent process is not described"
+    },
+    {
+     "id": "h",
+     "text": "Prototype tool choice is not justified"
+    }
+   ],
+   "answer": "a",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest D",
+   "quote": "Fixture quote, made up for layout: If you can't say who it is for, you can't test it.",
+   "episode_title": "Fixture episode title number 4",
+   "episode_date": "2025-03-11",
+   "clip_url": "https://www.youtube.com/watch?v=kmvrlSghI8w&t=2649s",
+   "clip_aligned": false,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "d",
+      "e",
+      "f"
+     ],
+     "hit": false
+    },
+    "opus": {
+     "picks": [
+      "e",
+      "a",
+      "f"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E204",
+   "type": "roadmap_prioritization",
+   "type_label": "Roadmap / prioritization",
+   "kind": "Roadmap proposal",
+   "context": "Tallybook, a B2B SaaS for mid-size restaurant groups that consolidates invoices from food suppliers and automates accounts-payable coding.",
+   "body_md": "## Tallybook Q1 2027 Roadmap Proposal: Supplier Invoice Hub MVP\n\n**Author:** Priya Raman (PM) | **Draft:** Nov 26, 2026 | **Target GA:** March 16, 2027\n\n### Goal\nShip a first release that lets a restaurant group's AP clerk ingest supplier invoices from email, auto-code them to GL accounts, and export approved batches to QuickBooks Online.\n\n### MVP scope (committed)\n1. Email-forward and PDF upload ingestion (Eng: Marcus, Jan 29)\n2. OCR + line-item extraction, target ≥92% field accuracy (ML: Dana, Feb 12)\n3. GL auto-coding with per-location rules (Eng: Tomás, Feb 19)\n4. Approval queue with single-approver flow (Design: Lee, Feb 26)\n5. QuickBooks Online export (Eng: Marcus, Mar 5)\n\n### Out of scope for MVP\n- Xero and NetSuite export\n- Mobile app\n- Multi-level approval chains\n\n### Open decision: Price-variance alerts\nSales (Jordan) believes alerts that flag when a supplier's unit price rises more than X% versus the prior invoice are essential for the MVP and has raised this in the last three planning meetings. Engineering estimates 3 weeks, which would push GA to early April and delay QuickBooks export hardening.\n\n**Decision:** We will include price-variance alerts in the MVP. Jordan has heard this requested by the three largest pipeline accounts, and the feature differentiates us from Dext and Bill.com in demos. To absorb the schedule impact, we'll cut the approval queue's bulk-action controls and move GA to **April 6, 2027**.\n\n### Risks\n- OCR accuracy on handwritten delivery-adjusted invoices may fall under target\n- Slip of GA pushes pilot onboarding into the restaurant industry's spring hiring crunch\n\n### Next steps\n- Tomás to spec alert threshold logic by Dec 10\n- Priya to update pilot customer comms with the revised date",
+   "options": [
+    {
+     "id": "a",
+     "text": "MVP scope has no cut line if dates slip"
+    },
+    {
+     "id": "b",
+     "text": "Integration list is ordered by ease, not customer value"
+    },
+    {
+     "id": "c",
+     "text": "No estimate of engineering cost per feature"
+    },
+    {
+     "id": "d",
+     "text": "Pilot customers are not named"
+    },
+    {
+     "id": "e",
+     "text": "Pricing impact of the new scope is ignored"
+    },
+    {
+     "id": "f",
+     "text": "Success metric for the MVP is missing"
+    },
+    {
+     "id": "g",
+     "text": "Disputed feature goes in because a stakeholder kept asking"
+    },
+    {
+     "id": "h",
+     "text": "Competitor moves are not considered"
+    }
+   ],
+   "answer": "g",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest E",
+   "quote": "Fixture quote, made up for layout: Loudest voice is not evidence. Go find the data.",
+   "episode_title": "Fixture episode title number 5",
+   "episode_date": "2025-06-20",
+   "clip_url": "https://www.youtube.com/watch?v=sl7r3wsoVGY&t=2268s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "c",
+      "d",
+      "e"
+     ],
+     "hit": false
+    },
+    "opus": {
+     "picks": [
+      "d",
+      "g",
+      "e"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E205",
+   "type": "launch_gtm",
+   "type_label": "Launch / GTM",
+   "kind": "Launch plan",
+   "context": "Tallybee, a $29/mo SaaS bookkeeping and invoicing tool for freelancers and solo consultants, launching its v2 \"Tallybee Pro\" tier on Jan 20, 2027.",
+   "body_md": "## Tallybee Pro Launch Plan: Section 6, Retention & Billing Readiness\n\n**Owner:** Priya Raman (PM, Growth) | **Last updated:** Nov 24, 2026 | **Status:** In progress\n\n### Goal\nHold monthly logo churn at or below 4.5% through the first 90 days after Pro launch, while migrating ~6,200 legacy Basic subscribers to Pro pricing.\n\n### Context\nPro raises the price from $19 to $29/mo for migrated accounts at their next renewal after Mar 1. We expect a churn bump from the migration cohort and want billing and account settings ready before the announcement email goes out on Feb 3.\n\n### Workstream items\n\n| # | Item | Owner | Due |\n|---|------|-------|-----|\n| 6.1 | Migration email sequence (T-14, T-7, T-1 before renewal) | Dana Ortiz (Lifecycle) | Jan 12 |\n| 6.2 | In-app banner announcing new pricing, with link to \"What's changing\" FAQ | Marcus Lee (Design) | Jan 15 |\n| 6.3 | Update Settings > Billing page with new plan card and invoice history | Tomás Reyes (Eng) | Jan 18 |\n| 6.4 | Cancellation flow: single \"Cancel subscription\" button in Billing, confirmation modal (\"Are you sure? You'll lose access on your renewal date.\"), and a confirmation email | Tomás Reyes (Eng) | Jan 18 |\n| 6.5 | Support macro for billing questions and refund requests | Alicia Chen (Support) | Jan 19 |\n| 6.6 | Weekly churn dashboard (cohort by migration date) in Looker | Sam Okafor (Data) | Jan 22 |\n\n### Risks\n- Email deliverability for the T-14 send; Dana to warm the sending domain starting Jan 5.\n- Support volume spike in the week of Mar 1. Alicia to confirm temp coverage by Feb 15.\n\n### Success checks\n- Cancellation confirmation modal and email tested on web and mobile by Jan 19.\n- Churn dashboard live before first migrated renewals.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Billing reminders go out too close to renewal"
+    },
+    {
+     "id": "b",
+     "text": "Annual plan discount is not tested"
+    },
+    {
+     "id": "c",
+     "text": "Retention target has no baseline"
+    },
+    {
+     "id": "d",
+     "text": "Cancel flow never asks why people are leaving"
+    },
+    {
+     "id": "e",
+     "text": "Win-back emails start too late"
+    },
+    {
+     "id": "f",
+     "text": "No owner for failed-payment recovery"
+    },
+    {
+     "id": "g",
+     "text": "Refund policy is not linked from billing"
+    },
+    {
+     "id": "h",
+     "text": "Price page changes ship without an A/B test"
+    }
+   ],
+   "answer": "d",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest F",
+   "quote": "Fixture quote, made up for layout: The cancel button is your best research tool.",
+   "episode_title": "Fixture episode title number 6",
+   "episode_date": "2024-12-11",
+   "clip_url": "https://www.youtube.com/watch?v=HzUfdqgJbUk&t=3809s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "c",
+      "e",
+      "f"
+     ],
+     "hit": false
+    },
+    "opus": {
+     "picks": [
+      "e",
+      "d",
+      "f"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E206",
+   "type": "eval_plan",
+   "type_label": "Eval plan",
+   "kind": "Judge validation",
+   "context": "Carewell Notes, an ambient AI scribe from Lumenhealth that drafts clinical visit summaries for primary-care physicians, with an LLM judge screening drafts for unsupported (hallucinated) medication statements.",
+   "body_md": "## 4. Judge Validation: Medication Hallucination Judge (v2)\n\n**Owner:** Priya Raman (PM), with Dev Okafor (ML Eng) and Dr. Helen Ostrow (Clinical Reviewer)\n**Target sign-off:** Dec 12, 2026\n\n### 4.1 Purpose\nBefore the judge gates summary drafts in the nightly regression suite, we need to confirm it reliably flags summaries that contain medication statements (drug, dose, frequency) not supported by the visit transcript.\n\n### 4.2 Validation set\n- 600 summary/transcript pairs sampled from Oct 2026 pilot traffic across 4 clinics\n- Each pair labeled independently by two clinicians; disagreements resolved by Dr. Ostrow\n- Sampled at random from production, so the set reflects real-world prevalence (the clinician labeling to date indicates roughly 8% of summaries contain an unsupported medication statement)\n- 100 pairs held out as a final test set; the remaining 500 used for prompt iteration\n\n### 4.3 Metric and threshold\n- **Primary metric:** Judge–clinician agreement (% of pairs where judge verdict matches the clinician label)\n- **Acceptance threshold:** ≥ 93% agreement on the held-out test set\n- Secondary: Cohen's kappa reported for reference\n- Judge prompt iterations are tracked in the eval repo with agreement logged per version\n\n### 4.4 Process\n1. Dev runs judge v2 on the 500-pair dev split and iterates on the rubric until agreement plateaus (target ≥ 94%)\n2. Dev freezes the prompt and runs once on the 100-pair test set\n3. Priya reviews results with Dr. Ostrow; any systematic disagreement categories (e.g., dose-unit formatting) are documented\n4. If the threshold is met, the judge is promoted to the nightly suite\n\n### 4.5 Risks\n- Label drift if clinic templates change mid-pilot\n- Judge cost at nightly volume (~$180/night est.); revisit if we expand beyond 4 clinics",
+   "options": [
+    {
+     "id": "a",
+     "text": "Human labelers are not calibrated against each other"
+    },
+    {
+     "id": "b",
+     "text": "Validation set is drawn from one clinic only"
+    },
+    {
+     "id": "c",
+     "text": "No plan to re-validate when the model changes"
+    },
+    {
+     "id": "d",
+     "text": "Judge prompt is not version-controlled"
+    },
+    {
+     "id": "e",
+     "text": "Disagreements are not reviewed by a clinician"
+    },
+    {
+     "id": "f",
+     "text": "Latency of the judge is not measured"
+    },
+    {
+     "id": "g",
+     "text": "Cost of running the judge nightly is not estimated"
+    },
+    {
+     "id": "h",
+     "text": "Raw agreement on rare positives hides a judge that never flags"
+    }
+   ],
+   "answer": "h",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest G",
+   "quote": "Fixture quote, made up for layout: With rare positives, accuracy lies. Look at recall.",
+   "episode_title": "Fixture episode title number 7",
+   "episode_date": "2026-01-15",
+   "clip_url": "https://www.youtube.com/watch?v=J7N9FMouSKg&t=2853s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "c",
+      "d",
+      "e"
+     ],
+     "hit": false
+    },
+    "opus": {
+     "picks": [
+      "d",
+      "h",
+      "e"
+     ],
+     "hit": true
+    }
+   }
+  },
+  {
+   "id": "E207",
+   "type": "ai_feature_agent",
+   "type_label": "AI feature / agent",
+   "kind": "Agent design doc",
+   "context": "Ledgerly, a bookkeeping SaaS for small businesses, is launching \"Ledgerly Assist,\" an AI agent that categorizes transactions, drafts invoice reminders, and answers questions about a customer's books.",
+   "body_md": "## 5. Evaluation & Launch Readiness\n\n**Owner:** Priya Raman (PM) | **Eng lead:** Tomás Whitfield | **Last updated:** Nov 18, 2026\n\n### 5.1 Evaluation approach\nWe will evaluate Ledgerly Assist against a fixed offline test set before beta and monitor quality in production afterward.\n\n**Offline test set (v1)**\n- 600 anonymized transactions from consenting design-partner accounts, labeled by two staff accountants (inter-rater agreement 94%)\n- 120 invoice-reminder scenarios, written by Support and rated on tone and accuracy\n- 150 natural-language Q&A prompts about account data, with ground-truth answers from SQL\n\n**Rubric (scored 1–10 by LLM judge, spot-checked by Finance Ops weekly)**\n| Criterion | Target (mean) |\n|---|---|\n| Categorization accuracy | ≥ 9.0 |\n| Reminder tone & professionalism | ≥ 8.5 |\n| Q&A factual correctness | ≥ 9.0 |\n| Refusal on out-of-scope requests (tax/legal advice) | ≥ 8.0 |\n\n### 5.2 Launch gate\nShip to the 5% beta cohort when the mean score meets every target above on the v1 test set. If a criterion misses, Tomás's team will tune prompts and retrieval and re-run the full set. We'll repeat until all targets are met.\n\n### 5.3 Post-launch monitoring\n- Thumbs up/down on every response; weekly review of the bottom 5%\n- Alert if the categorization override rate exceeds 12% over 7 days\n- Monthly refresh of the test set with 50 new cases from production\n\n### 5.4 Timeline\n- Nov 30: test set v1 frozen\n- Dec 7: first full eval run\n- Dec 14: beta gate decision\n- Jan 11: beta begins",
+   "options": [
+    {
+     "id": "a",
+     "text": "Launch criteria are set by the team that built it"
+    },
+    {
+     "id": "b",
+     "text": "No adversarial red-team testing before launch"
+    },
+    {
+     "id": "c",
+     "text": "Static test set will go stale after launch"
+    },
+    {
+     "id": "d",
+     "text": "LLM judge is tuned until targets are met"
+    },
+    {
+     "id": "e",
+     "text": "No rollback plan if the agent misbehaves"
+    },
+    {
+     "id": "f",
+     "text": "Customer support is not briefed for launch"
+    },
+    {
+     "id": "g",
+     "text": "Logs keep customer financial data too long"
+    },
+    {
+     "id": "h",
+     "text": "No limit on actions the agent can take alone"
+    }
+   ],
+   "answer": "b",
+   "explain": "Fixture explanation: the guest's point, in one or two plain sentences, made up for layout testing.",
+   "guest": "Fixture Guest H",
+   "quote": "Fixture quote, made up for layout: Your agent needs an enemy before your customers become one.",
+   "episode_title": "Fixture episode title number 8",
+   "episode_date": "2026-07-13",
+   "clip_url": "https://www.youtube.com/watch?v=uEK9ONplfRk&t=5440s",
+   "clip_aligned": true,
+   "claude": {
+    "sonnet": {
+     "picks": [
+      "d",
+      "e",
+      "f"
+     ],
+     "hit": false
+    },
+    "opus": {
+     "picks": [
+      "a",
+      "c",
+      "d"
+     ],
+     "hit": false
     }
    }
   }

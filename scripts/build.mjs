@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } fr
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkGame, checkPain, checkHow, checkProduction } from "../src/lib/checks.js";
-import { homePage, howPage, painPage, docHtml } from "../src/build/pages.js";
+import { homePage, howPage, painPage, leaderboardPage, docHtml } from "../src/build/pages.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = Object.fromEntries(
@@ -55,6 +55,7 @@ const write = (rel, content) => {
 write("index.html", homePage(game, opts));
 write("how/index.html", howPage(game, files["how.json"], opts));
 write("pain/index.html", painPage(files["pain.json"], opts));
+write("leaderboard/index.html", leaderboardPage(game, opts));
 
 const shipped = {
   ...game,

@@ -167,6 +167,8 @@ test("plays a whole round with the count endpoint down, and hides percentages", 
   await startFresh(page);
   await playRound(page, game, [true, true, false, false, true]);
   await expect(page.locator(".score-line")).toContainText("You caught 3 of 5.");
+  await expect(page.locator(".lb-sc")).toContainText("Leaderboard unavailable.");
+  await expect(page.locator("#share-text")).not.toContainText("Leaderboard");
 });
 
 test("shows the players' percentage once a doc has 30 answers", async ({ page }) => {
@@ -188,8 +190,9 @@ test("hides the percentage when the count is switched off", async ({ page }) => 
 test("posts each answer to the count endpoint once", async ({ page }) => {
   await startFresh(page);
   const posted = page.waitForResponse((r) => r.url().endsWith("/api/answer") && r.request().method() === "POST");
-  await playDoc(page, game, true);
+  const { picks } = await playDoc(page, game, true);
   const res = await posted;
   expect(res.status()).toBe(204);
-  expect(JSON.parse(res.request().postData())).toEqual({ doc: game.first_doc, caught: true });
+  // The picks, not a caught flag: the server works out whether they caught the point.
+  expect(JSON.parse(res.request().postData())).toEqual({ doc: game.first_doc, picks });
 });

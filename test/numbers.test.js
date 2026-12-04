@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MIN_DOCS, MIN_ROUNDS, claudeRows } from "../src/lib/board.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const src = (p) => join(root, "data/export", p);
@@ -113,6 +114,24 @@ describe("game numbers match the raw Claude runs", () => {
     expect(how).toContain(`On it, ${models.map(did).join(" and ")}, so a first-round score against Claude starts from there.`);
   });
 
+  it("the leaderboard's pinned Claude rows are the pick-3 runs on all documents (game_results.json)", () => {
+    const shipped = JSON.parse(readFileSync(join(out, "data/game.json"), "utf8"));
+    const results = json("benchmark/game_results.json");
+    for (const row of claudeRows(shipped)) {
+      expect(row.answered).toBe(n(row.claude, "pick3"));
+      expect(row.answered).toBe(results.n_docs);
+      expect(row.caught).toBe(hits(row.claude, "pick3"));
+      expect(row.caught).toBe(results.scores[`${row.claude}_pick3`].hits);
+    }
+  });
+
+  it("/how/ explains the leaderboard: the score, the minimum, Claude's rows, what is stored", () => {
+    const how = text(page("how/index.html"));
+    expect(how).toContain(`after ${MIN_DOCS} documents (${MIN_ROUNDS} rounds)`);
+    expect(how).toContain(`are their results in this game on all ${game.docs.length} documents`);
+    expect(how).toContain("No email, no IP address, no cookies.");
+  });
+
   it("clip alignment count matches game.json", () => {
     const aligned = game.docs.filter((d) => d.clip_aligned).length;
     expect(text(page("how/index.html"))).toContain(`clips for ${aligned} of ${game.docs.length} documents`);
@@ -171,7 +190,7 @@ describe("open-ended and leak numbers match the raw benchmark files", () => {
 describe("no stray numbers", () => {
   it("every number on / and /how/ is one the tests above trace, or a fixed game rule", () => {
     const game = json("game.json");
-    const fixed = new Set(["1", "3", "5", "7", "8", "95%", "37.5%", "12.5%", game.generated, "2026-12-04"]);
+    const fixed = new Set(["1", "3", "5", "7", "8", "95%", "37.5%", "12.5%", game.generated, "2026-12-04", String(MIN_DOCS), String(MIN_ROUNDS)]);
     for (const p of ["index.html", "how/index.html"]) {
       const t = text(page(p));
       const allowed = new Set([...fixed]);

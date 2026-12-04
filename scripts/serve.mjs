@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Local dev server: runs the real Worker (src/worker.js) in Node with a static-assets shim over
 // dist/ and an in-memory node:sqlite D1. No wrangler needed.
-//   node scripts/serve.mjs [--port 4780] [--counts on|off] [--dir dist]
+//   node scripts/serve.mjs [--port 4780] [--counts on|off] [--board on|off] [--gap <seconds>] [--dir dist]
+// --gap sets the minimum seconds between one player's answers (default 15; the e2e tests use 0).
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/worker.js";
@@ -16,8 +17,16 @@ const args = Object.fromEntries(
 );
 const port = Number(args.port || 4780);
 const db = sqliteD1(":memory:");
-db.exec(readFileSync(resolve(root, "migrations/0001_doc_counts.sql"), "utf8"));
-const env = { ASSETS: staticAssets(resolve(root, args.dir || "dist")), DB: db, COUNTS: args.counts || "on" };
+for (const f of readdirSync(resolve(root, "migrations")).filter((f) => f.endsWith(".sql")).sort()) {
+  db.exec(readFileSync(resolve(root, "migrations", f), "utf8"));
+}
+const env = {
+  ASSETS: staticAssets(resolve(root, args.dir || "dist")),
+  DB: db,
+  COUNTS: args.counts || "on",
+  BOARD: args.board || "on",
+  ...(args.gap !== undefined ? { ANSWER_GAP_S: args.gap } : {}),
+};
 
 createServer(async (req, res) => {
   const chunks = [];
@@ -36,4 +45,4 @@ createServer(async (req, res) => {
     res.writeHead(500, { "content-type": "text/plain" });
     res.end(String(e?.stack || e));
   }
-}).listen(port, "127.0.0.1", () => console.log(`The Taste Game dev server on http://127.0.0.1:${port} (counts ${env.COUNTS})`));
+}).listen(port, "127.0.0.1", () => console.log(`The Taste Game dev server on http://127.0.0.1:${port} (counts ${env.COUNTS}, board ${env.BOARD})`));
