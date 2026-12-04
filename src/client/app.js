@@ -388,7 +388,7 @@ function boardSection() {
     const as = `<p class="lb-as">Playing as <strong class="ini">${esc(me.initials)}</strong>. <button type="button" class="link-btn" id="rename">Change initials</button></p>`;
     if (me.rank) {
       return wrap(
-        `<p class="lb-sc-line"><span class="lb-big">#${me.rank}</span> of ${me.total.toLocaleString("en-US")} players, catching <strong>${pct(me)}</strong> (${me.caught} of ${me.answered}).${benchTxt}</p>${as}`,
+        `<p class="lb-sc-line"><span class="lb-big">#${me.rank}</span> of ${me.total.toLocaleString("en-US")} ${me.total === 1 ? "player" : "players"}, catching <strong>${pct(me)}</strong> (${me.caught} of ${me.answered}).${benchTxt}</p>${as}`,
         " ranked",
       );
     }

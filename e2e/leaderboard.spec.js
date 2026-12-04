@@ -145,7 +145,7 @@ test("join with arcade initials, play a second round, rank on the score card, in
   const caught = catches.filter(Boolean).length;
   await expect(lb).toHaveClass(/ranked/);
   const line = await lb.locator(".lb-sc-line").innerText();
-  const m = /#(\d+)\s+of (\d+) players, catching (\d+)% \((\d+) of (\d+)\)/.exec(line.replace(/\s+/g, " "));
+  const m = /#(\d+)\s+of (\d+) players?, catching (\d+)% \((\d+) of (\d+)\)/.exec(line.replace(/\s+/g, " "));
   expect(m, line).not.toBeNull();
   const [rank, total] = [+m[1], +m[2]];
   expect([+m[3], +m[4], +m[5]]).toEqual([Math.round((caught / 10) * 100), caught, 10]);
