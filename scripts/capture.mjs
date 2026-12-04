@@ -62,8 +62,8 @@ try {
         for (const p of picks.slice(0, -1)) await page.locator(`[data-option-id="${p}"]`).click();
         if (i === 1) {
           await page.evaluate(() => window.scrollTo(0, 0));
-          await shot("3-pick", !phone ? false : true);
-          if (!phone) await shot("3-pick-full");
+          await shot("3-pick", false); // the viewport: on phones this shows the sticky count + Lock in bar
+          await shot("3-pick-full");
         }
         await page.locator(`[data-option-id="${picks.at(-1)}"]`).click();
         await page.locator("#lock").click();
