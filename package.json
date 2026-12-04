@@ -8,7 +8,7 @@
     "dev": "npm run build:dev && node scripts/serve.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build:dev && playwright test",
-    "screens": "npm run build:dev && node scripts/screens.mjs",
+    "screens": "npm run build && node scripts/screens.mjs",
     "check": "npm test && npm run test:e2e",
     "deploy": "npm run build && npx wrangler deploy"
   },

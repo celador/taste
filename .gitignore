@@ -5,3 +5,5 @@ test-results/
 playwright-report/
 .wrangler/
 .dev.vars
+replay/
+docs/entry-post.md
