@@ -81,7 +81,7 @@ needs the transcripts, which are not in this repo.
 | `src/client/app.js` | The game in the browser |
 | `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` |
 | `src/worker.js` | Cloudflare Worker: static assets, `GET /api/counts`, `POST /api/answer` |
-| `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `screens.mjs`, `og.mjs` |
+| `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `cls.mjs` (layout shift while fonts load), `screens.mjs`, `og.mjs`, `entry-images.mjs` + `gif-frames.mjs` (stills and GIF frames for posts, never the first document) |
 | `static/fonts/` | Inter and Oswald, self-hosted (SIL Open Font License, licence files beside them); no font or script requests to third parties |
 | `test/`, `e2e/` | Unit, build, Worker and number-traceability tests; headless end-to-end tests |
 | `fixtures/` | Made-up data for development (`"fixture": true`); a production build refuses it |

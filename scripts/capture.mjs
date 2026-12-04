@@ -39,6 +39,7 @@ try {
       const shot = async (name, full = true) => {
         if (only && !only.includes(name)) return;
         await page.evaluate(() => document.fonts.ready);
+        if (!blockYT) await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(250);
         const path = `${out}/${name}-${tag}.png`;
         await page.screenshot({ path, fullPage: full });
