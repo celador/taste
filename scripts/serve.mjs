@@ -36,4 +36,4 @@ createServer(async (req, res) => {
     res.writeHead(500, { "content-type": "text/plain" });
     res.end(String(e?.stack || e));
   }
-}).listen(port, "127.0.0.1", () => console.log(`Taste dev server on http://127.0.0.1:${port} (counts ${env.COUNTS})`));
+}).listen(port, "127.0.0.1", () => console.log(`The Taste Game dev server on http://127.0.0.1:${port} (counts ${env.COUNTS})`));

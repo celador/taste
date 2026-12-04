@@ -45,11 +45,16 @@ function layout({ path, title, description, body, fixture, scripts = "" }) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${SITE_URL}/static/og.png">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f2ec">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/oswald-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-${fixture ? '<div class="fixture-banner" role="note">FIXTURE DATA: made-up options, picks and scores. Not for release.</div>\n' : ""}<header class="site-head"><a class="brand" href="/">${NAME}<span class="brand-sub">: PM docs vs Claude</span></a><nav>${nav}</nav></header>
+${fixture ? '<div class="fixture-banner" role="note">FIXTURE DATA: made-up options, picks and scores. Not for release.</div>\n' : ""}<div class="wrap">
+<header class="site-head"><a class="brand" href="/">${NAME}<span class="brand-sep" aria-hidden="true">/</span><span class="brand-sub">PM docs vs Claude</span></a><nav aria-label="Site">${nav}</nav></header>
 <main id="main">
 ${body}
 </main>
@@ -58,6 +63,7 @@ ${body}
 <p>Not affiliated with or endorsed by the podcast, its guests or Anthropic.</p>
 <p>No sign-up, no cookies. Your progress stays in this browser. <a href="${REPO_URL}">Code and data</a></p>
 </footer>
+</div>
 ${scripts}
 </body>
 </html>
@@ -71,23 +77,42 @@ function clipLink(link, label = "Watch") {
 }
 
 // ---------- / ----------
+const COLORS = { sonnet: "var(--sonnet)", opus: "var(--opus)" };
+
 export function homePage(game, { fixture }) {
   const first = game.docs.find((d) => d.id === game.first_doc);
   const title = descriptor(ROUND_SIZE, game.tagline);
   const picks = game.pick_count === 1 ? "the 1 problem" : `the ${game.pick_count} problems`;
+  const models = Object.keys(game.models);
+  const bars = [
+    ...models.map((m) => ({ who: modelName(m), rate: game.summary[m].rate, color: COLORS[m] || "var(--ink)", label: pct0(game.summary[m].rate) })),
+    { who: "Random picks", rate: game.chance, color: "var(--random)", label: pct(game.chance) },
+  ]
+    .map(
+      (b) => `<li><span class="bar-who">${esc(b.who)}</span><span class="bar-track"><span class="bar-fill" style="width:${(b.rate * 100).toFixed(1)}%;background:${b.color}"></span></span><span class="bar-val">${b.label}</span></li>`,
+    )
+    .join("");
   const body = `<section id="app" class="screen intro" data-pick-count="${game.pick_count}">
-<h1>${esc(title)}</h1>
+<div class="intro-cols">
+<div class="intro-text">
+<h1>${ROUND_SIZE} PM docs. <mark>${esc(game.tagline)}</mark></h1>
 <p class="lede">Read a short PM document, pick ${picks} that matter most, and see whether you caught the one a guest on the show called out. Claude took the same test.</p>
-<p class="bar">${Object.keys(game.models)
+<p class="first-doc">First up: <strong>${esc(first.kind)}</strong> <span class="muted">(${esc(first.type_label)})</span></p>
+<button class="btn primary" id="start" type="button" disabled>Start</button>
+<noscript><p>The game needs JavaScript. <a href="/how/">How we measured</a> works without it.</p></noscript>
+</div>
+<figure class="card stat-card">
+<p class="card-kicker">Who caught the guest's point</p>
+<ul class="bars" aria-hidden="true">${bars}<li class="bar-you"><span class="bar-who">You</span><span class="bar-track"></span><span class="bar-val">?</span></li></ul>
+<figcaption class="bar">${models
     .map((m, i) =>
       i === 0
         ? `${esc(modelName(m))} caught the guest's point on ${pct0(game.summary[m].rate)} of ${game.summary.n_docs} documents`
         : `${esc(modelName(m))} on ${pct0(game.summary[m].rate)}`,
     )
-    .join(", ")}. Random picks catch it ${pct(game.chance)} of the time.</p>
-<p class="first-doc">First up: <strong>${esc(first.kind)}</strong> <span class="muted">(${esc(first.type_label)})</span></p>
-<button class="btn primary" id="start" type="button" disabled>Start</button>
-<noscript><p>The game needs JavaScript. <a href="/how/">How we measured</a> works without it.</p></noscript>
+    .join(", ")}. Random picks catch it ${pct(game.chance)} of the time.</figcaption>
+</figure>
+</div>
 </section>`;
   return layout({
     path: "/",
@@ -129,13 +154,23 @@ export function howPage(game, how, { fixture }) {
   const gain = how.principles_gain_ci95_points
     ? `${how.principles_gain_points} points (95% range ${signed(how.principles_gain_ci95_points[0])} to ${signed(how.principles_gain_ci95_points[1])})`
     : `${how.principles_gain_points} points`;
+  const first = game.docs.find((d) => d.id === game.first_doc);
+  const firstLine = first
+    ? `<p class="first-disclosure">Every player's first round starts with the same document (${esc(first.kind)}). On it, ${models
+        .map((m, i) => `${esc(modelName(m))} ${first.claude[m].hit ? "caught" : "missed"} ${i === 0 ? "the guest's point" : "it"}`)
+        .join(" and ")}, so a first-round score against Claude starts from there.</p>`
+    : "";
   const title = `${NAME}: how we measured Claude against the show's guests`;
-  const body = `<article class="prose">
-<h1>${esc(title)}</h1>
+  const body = `<article class="prose how">
+<h1>How we measured Claude <mark>against the show's guests</mark></h1>
 <p class="lede">Every number on this page comes from a file in <a href="${REPO_URL}">the public repo</a>.</p>
 
+<div class="how-cols">
+<div class="how-col">
+<section class="card sec">
 <h2>The game</h2>
 <p>Each document is a one-page PM document for a made-up product. Claude wrote it to contain one problem that a guest on the show called out. You see 8 options. One is the guest's point. The other 7 are real problems Claude found when asked to critique the same document. The format is <strong>${fmtName(game.pick_count)}</strong>. Picking at random catches the guest's point ${pct(game.chance)} of the time.</p>
+${firstLine}
 <p>Claude took the same test: the same document, the same 8 options in shuffled order, the same instruction, no other context. Each model answered each document once. The options were frozen in the repo before Claude played.</p>
 <div class="table-wrap"><table class="results">
 <thead><tr><th>Model</th><th>Exact version</th><th>Caught</th><th>Rate</th><th>95% range</th></tr></thead>
@@ -145,11 +180,17 @@ ${rows}
 ${otherLine}
 <p>Documents kept: ${how.docs_kept} of ${how.docs_kept + how.docs_dropped}. ${how.docs_dropped ? `${how.docs_dropped} were dropped` : "None were dropped"}. The drop rules were set before Claude played: a document goes if it has fewer than 7 distinct other problems, or if a blind check finds another option that makes the guest's point and no replacement is left.</p>
 ${leakLine}
+</section>
+</div>
+<div class="how-col">
 
+<section class="card sec">
 <h2>The open-ended test</h2>
 <p>Before the game, Claude was asked cold for the 3 biggest problems in each of ${oe.n_docs} documents from ${oe.n_episodes} held-out episodes. A separate Claude Sonnet call graded each answer against the guest's point. Claude Sonnet fully caught the point on ${pct0(oe.sonnet_rate)} of them and Claude Opus on ${pct0(oe.opus_rate)}. On ${oe.neither} of ${oe.n_docs}, neither did. This earlier run recorded the models only as "sonnet" and "opus", not exact versions.</p>
 <p>With the right principle from the show in its context, Claude caught the point on ${pic.hits} of ${pic.n} documents. ${pct0(how.unique_points_rate)} of the held-out guests' points appear nowhere in the principles mined from the show's other episodes.</p>
+</section>
 
+<section class="card sec">
 <h2>Limits</h2>
 <ul class="limits">
 <li class="limit">The documents were written by Claude to contain one flaw a guest named. They are not real company documents.</li>
@@ -160,9 +201,14 @@ ${leakLine}
 <li class="limit">Claude answered each document once. Another run could land a few points higher or lower; the 95% ranges show how much.</li>
 <li class="limit">The clips for ${aligned} of ${n} documents were matched to the video's captions. The rest start at the transcript's time and may start a little early or late.</li>
 </ul>
+</section>
 
+<section class="card sec">
 <h2>Code and data</h2>
 <p>The documents, options, Claude's answers, the grades and the scripts: <a href="${REPO_URL}">${REPO_URL.replace("https://", "")}</a>. Data generated ${esc(game.generated)}.</p>
+</section>
+</div>
+</div>
 </article>`;
   return layout({
     path: "/how/",
@@ -174,7 +220,8 @@ ${leakLine}
 }
 
 // ---------- /pain/ ----------
-const PALETTE = ["#1f4e5f", "#c2703d", "#7a8f5a", "#8c6d9e", "#b8a04a", "#5a7f9e", "#a0525a", "#6b6b6b"];
+// Page palette: ink, red, highlighter yellow, the two Claude colours, amber, green, warm grey. No teal.
+export const PALETTE = ["#1b1713", "#e2372b", "#f6cc1f", "#3d5a88", "#7c5cd6", "#c98a1b", "#1f9d5c", "#b8b2a6"];
 
 export function shiftChart(pain) {
   const W = 640, H = 260, padL = 36, padB = 28, padT = 8;
@@ -188,7 +235,7 @@ export function shiftChart(pain) {
     pain.families.forEach((f, k) => {
       const h = (f.shares[i] / total) * ih;
       y -= h;
-      rects += `<rect x="${(padL + i * bw + bw * 0.12).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" fill="${PALETTE[k % PALETTE.length]}"><title>${esc(f.name)}, ${esc(label)}: ${pct0(f.shares[i])}</title></rect>`;
+      rects += `<rect x="${(padL + i * bw + bw * 0.12).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" fill="${PALETTE[k % PALETTE.length]}" stroke="#fff" stroke-width="1"><title>${esc(f.name)}, ${esc(label)}: ${pct0(f.shares[i])}</title></rect>`;
     });
     rects += `<text x="${(padL + i * bw + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(label)}</text>`;
   });
@@ -221,7 +268,7 @@ export function painPage(pain, { fixture }) {
   const themeItems = themes
     .map(
       (t) => `<li class="theme" data-rank="${t.rank}">
-<h3><span class="rank">${t.rank}</span> ${esc(t.name)}</h3>
+<h3><span class="num rank" aria-hidden="true">${t.rank}</span><span class="theme-name"><span class="sr-only">${t.rank}. </span>${esc(t.name)}</span></h3>
 <p>${esc(t.definition)}</p>
 <p class="stats">${t.episodes} episodes · ${t.mentions} mentions · intensity ${t.mean_intensity.toFixed(1)} of 5 · concrete fix on ${pct0(t.pct_concrete)} · no fix at all on ${pct0(t.pct_unsolved)} · ${trendText(t)}</p>
 <details><summary>What guests said</summary>${quoteList(t.quotes)}</details>
@@ -240,13 +287,15 @@ ${quoteList(t.quotes)}
     .join("\n");
   const title = `${NAME}: the Pain Index. What ${pain.n_episodes} episodes of the show say hurts`;
   const body = `<article class="prose wide">
-<h1>${esc(title)}</h1>
+<h1>The Pain Index: what ${pain.n_episodes} episodes of the show <mark>say hurts</mark></h1>
 <p class="lede">${pain.n_pains.toLocaleString("en-US")} pains described across ${pain.n_episodes} episodes of ${esc(PODCAST_NAME)}, ${esc(pain.span)}, grouped into ${themes.length} themes.</p>
 <p>Claude read every transcript and pulled out each pain someone on the show described. Every quote below was checked word for word against its transcript.</p>
 
+<section class="card sec">
 <h2>How the pains shifted</h2>
 <p>Share of all pains in each half-year, by family. ${esc(pain.halves[pain.halves.length - 1])} runs to the last episode in the set.</p>
 ${shiftChart(pain)}
+</section>
 
 <h2>The ranked themes</h2>
 <p>Intensity is rated 1 to 5 from the speaker's own words. A concrete fix means someone on the show gave a specific way to solve it. Trends compare how often a theme comes up per 100,000 words spoken.</p>

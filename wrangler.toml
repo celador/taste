@@ -1,4 +1,4 @@
-# Taste: taste.elier.ai.
+# The Taste Game: taste.elier.ai.
 # Domain move: change HOST in src/lib/config.js, the route pattern below, and add the old
 # host to LEGACY_HOSTS (keep its route here too) so it 301s to the new one.
 name = "taste"

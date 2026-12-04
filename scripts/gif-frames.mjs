@@ -66,7 +66,7 @@ await page.evaluate(() => window.scrollTo({ top: 420, behavior: "instant" }));
 await page.waitForTimeout(800);
 await frame(5);
 if (args.laptop) {
-  const l = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  const l = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const lp = await l.newPage();
   await lp.goto(`${base}/`);
   const st = await page.evaluate(() => localStorage.getItem("taste:v1"));

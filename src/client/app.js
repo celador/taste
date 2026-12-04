@@ -1,14 +1,19 @@
-// Taste: the game. Intro → (read → pick → reveal) × 5 → score card.
+// The Taste Game: the game. Intro → (read → pick → reveal) × 5 → score card.
+// At 1000 px and wider the document and the options share the pick screen; the read step is phones only.
 // Progress lives in localStorage only. The count endpoint is optional: any failure hides percentages.
 import { MIN_ANSWERS_FOR_PCT, PODCAST_NAME, PODCAST_URL, modelName } from "../lib/config.js";
-import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally, descriptor } from "../lib/game.js";
+import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally } from "../lib/game.js";
+import { revealHeadline, missedLabel, mapRows, viewStep, docRows } from "../lib/reveal.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 
 const KEY = "taste:v1";
 const app = document.getElementById("app");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const credit = `<p class="credit"><a href="${PODCAST_URL}" class="credit-link">From ${esc(PODCAST_NAME)}</a></p>`;
+const creditLink = `<a href="${PODCAST_URL}" class="credit-link">From ${esc(PODCAST_NAME)}</a>`;
+const WIDE = window.matchMedia("(min-width: 1000px)");
+const SHORT = { you: "You", sonnet: "Sonnet", opus: "Opus" };
+const short = (k) => SHORT[k] || modelName(k).replace(/^Claude /, "");
 
 let game;
 let byId;
@@ -100,124 +105,163 @@ function next() {
 // ---------- screens ----------
 const pickWord = () =>
   game.pick_count === 1 ? "the 1 problem that matters most" : `the ${game.pick_count} problems that matter most`;
+const pickHead = () =>
+  game.pick_count === 1
+    ? "Pick the 1 problem that <mark>matters most</mark>"
+    : `Pick the ${game.pick_count} problems that <mark>matter most</mark>`;
+const dot = '<i aria-hidden="true">·</i>';
 
-function progress(r, doc) {
-  return `<p class="progress"><span>Document ${r.idx + 1} of ${r.ids.length}</span> <span class="muted">${esc(doc.type_label)}</span></p>`;
+function meta(r, doc) {
+  return `<p class="meta progress"><span>Document ${r.idx + 1} of ${r.ids.length}</span>${dot}<span>${esc(doc.type_label)}</span>${dot}<span class="fictional">Fictional, written for this test</span></p>`;
 }
 
-function paper(doc) {
-  return `<p class="fictional">A fictional document, written for this test.</p>
-<p class="context"><strong>${esc(doc.kind)}.</strong> ${esc(doc.context)}</p>
-<div class="paper">${doc.body_html}</div>`;
+function docCard(doc) {
+  return `<div class="card doc"><p class="context"><strong>${esc(doc.kind)}.</strong> ${esc(doc.context)}</p><div class="paper">${doc.body_html}</div></div>`;
 }
 
 function readScreen(r, doc) {
-  return `${progress(r, doc)}
-${paper(doc)}
-<div class="actions"><button class="btn primary" id="to-pick" type="button">Pick ${esc(pickWord())}</button></div>`;
+  return `<h1 class="step-title">Read the <mark>document</mark></h1>
+${meta(r, doc)}
+${docCard(doc)}
+<div class="act sticky"><button class="btn primary" id="to-pick" type="button">Pick ${esc(pickWord())}</button></div>`;
 }
 
-function pickScreen(r, doc) {
+function optionList(r, doc) {
   const picks = r.picks[doc.id] || [];
-  const opts = r.order[doc.id]
-    .map((oid) => {
+  return r.order[doc.id]
+    .map((oid, i) => {
       const o = doc.options.find((x) => x.id === oid);
       const on = picks.includes(oid);
-      return `<li><button type="button" class="option${on ? " on" : ""}" data-option-id="${oid}" aria-pressed="${on}"><span class="tick" aria-hidden="true"></span><span>${esc(o.text)}</span></button></li>`;
+      return `<li><button type="button" class="card option${on ? " on" : ""}" data-option-id="${oid}" aria-pressed="${on}"><span class="num" aria-hidden="true">${i + 1}</span><b><span>${esc(o.text)}</span></b></button></li>`;
     })
     .join("");
-  return `${progress(r, doc)}
-<h2 class="step-title">Pick ${esc(pickWord())}</h2>
-<p class="muted hint">Every option is a real problem with the document. Which matter most?</p>
-<ul class="options">${opts}</ul>
-<div class="actions sticky">
-<span class="count" aria-live="polite">${picks.length} of ${game.pick_count} picked</span>
-<button class="btn primary" id="lock" type="button"${picks.length === game.pick_count ? "" : " disabled"}>Lock in</button>
-</div>
-<details class="again"><summary>Read the document again</summary>${paper(doc)}</details>`;
 }
 
-const mark = (hit) => (hit ? '<span class="hit">caught it</span>' : '<span class="miss">missed it</span>');
+function pickSide(r, doc, wide) {
+  const picks = r.picks[doc.id] || [];
+  const hint = "Every option is a real problem with the document.";
+  const count = `<span class="count" aria-live="polite">${picks.length} of ${game.pick_count} picked</span>`;
+  const lock = `<button class="btn primary" id="lock" type="button"${picks.length === game.pick_count ? "" : " disabled"}>Lock in</button>`;
+  return wide
+    ? `<ul class="options">${optionList(r, doc)}</ul>
+<div class="act"><p class="act-text">${count}. <span class="hint">${hint}</span></p>${lock}</div>`
+    : `<p class="again"><button type="button" class="link-btn" id="to-read">Read the document again</button></p>
+<p class="hint">${hint}</p>
+<ul class="options">${optionList(r, doc)}</ul>
+<div class="act sticky">${count}${lock}</div>`;
+}
 
-function clipBlock(doc) {
+function pickScreen(r, doc, wide) {
+  return `<h1 class="step-title">${pickHead()}</h1>
+${meta(r, doc)}
+<div class="${wide ? "cols" : "stack"}">
+${wide ? docCard(doc) : ""}
+<div class="pick-side">${pickSide(r, doc, wide)}</div>
+</div>`;
+}
+
+const pill = (hit) =>
+  hit ? '<small class="pill h"><span aria-hidden="true">✓ </span>caught it</small>' : '<small class="pill m">missed it</small>';
+
+function clipBy(doc) {
   const c = parseClip(doc.clip_url);
-  const at = c ? ` (${formatTime(c.start)})` : "";
-  const player = c
-    ? `<div class="player"><iframe src="${esc(c.embedUrl)}" title="Clip: ${esc(doc.guest)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+  const at = c ? ` from ${formatTime(c.start)}` : "";
+  const thumb = c
+    ? `<a class="th" href="${esc(doc.clip_url)}" rel="noopener" data-embed="${esc(c.embedUrl)}" aria-label="Play the clip: ${esc(doc.guest)}"><img src="https://i.ytimg.com/vi/${esc(c.id)}/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>`
     : "";
-  const note = doc.clip_aligned ? "" : '<p class="clip-note">The clip may start a little early or late.</p>';
-  return `<div class="clip">${player}<p class="clip-line"><a class="clip-link" href="${esc(doc.clip_url)}" rel="noopener">Watch on YouTube${at}</a></p>${note}</div>`;
+  const note = doc.clip_aligned ? "" : '<small class="clip-note">The clip may start a little early or late.</small>';
+  return `<div class="by${c ? "" : " no-thumb"}">${thumb}<div><small>${esc(doc.episode_title)}. ${esc(doc.episode_date)}</small><p class="clip-line"><a class="clip-link" href="${esc(doc.clip_url)}" rel="noopener">Watch${at}</a></p>${note}</div></div>`;
 }
 
 function revealScreen(r, doc) {
   const picks = r.picks[doc.id] || [];
-  const caught = isCaught(doc, picks);
-  const text = (id) => esc(doc.options.find((o) => o.id === id).text);
+  const m = mapRows({ doc, order: r.order[doc.id], picks, models });
+  const head = revealHeadline(m.hits, models);
+  const label = missedLabel(m.hits, models);
+  const ans = m.rows.find((x) => x.answer);
   const c = counts && counts[doc.id];
   const players =
     c && c.answered >= MIN_ANSWERS_FOR_PCT
       ? `<p class="player-pct">${Math.round((c.caught / c.answered) * 100)}% of players caught this.</p>`
       : "";
-  const board = [
-    `<li data-who="you"><span>You</span> ${mark(caught)}</li>`,
-    ...models.map((m) => `<li data-who="${m}"><span>${esc(modelName(m))}</span> ${mark(doc.claude[m].hit)}</li>`),
-  ].join("");
-  const list = (title, ids) =>
-    `<div class="their-picks"><h3>${esc(title)}</h3><ul>${ids
-      .map((id) => `<li${id === doc.answer ? ' class="is-answer"' : ""}>${text(id)}</li>`)
-      .join("")}</ul></div>`;
+  const who = ["you", ...models];
+  const whos = who
+    .map((k) => `<li class="who" data-who="${k}"><span class="wn">${esc(short(k))}</span><span class="sr-only">${k === "you" ? "" : `, ${esc(modelName(k))}`}: </span>${pill(m.hits[k])}</li>`)
+    .join("");
+  const ops = m.rows
+    .map(
+      (x) => `<li class="op${x.pickedBy.length ? " lit" : ""}${x.answer ? " ans" : ""}" data-option-id="${x.id}" data-p="${x.pickedBy.join(" ")}"><span class="nd" aria-hidden="true"></span><span class="t"><span class="sr-only">${x.n}. </span><span class="tx">${esc(x.text)}</span><span class="sr-only"> ${esc(x.sr)}</span></span></li>`,
+    )
+    .join("");
   const last = r.idx + 1 === r.ids.length;
-  return `${progress(r, doc)}
-<p class="verdict ${caught ? "yes" : "no"}">${caught ? "You caught it." : "You missed it."}</p>
-<section class="point">
-<h2 class="step-title">The problem a guest on the show called out</h2>
-<p class="answer">${text(doc.answer)}</p>
-<p class="explain">${esc(doc.explain)}</p>
-</section>
-<ul class="scoreboard" style="--n:${models.length + 1}">${board}</ul>
+  return `<h1 class="step-title verdict ${m.hits.you ? "yes" : "no"}"><span class="lead">${esc(head.lead)}</span> <mark>${esc(head.mark)}</mark></h1>
+${meta(r, doc)}
+<div class="rcols">
+<section class="card win" aria-labelledby="wpw">
+<div class="wb"><h2 id="wpw">Who picked what</h2><span class="wb-note">Same document, same ${doc.options.length} options. A thick line caught the guest's point.</span></div>
 ${players}
-<figure class="guest-quote">
+<div class="net"><svg class="lines" aria-hidden="true" focusable="false"></svg>
+<ul class="whos">${whos}</ul>
+<ol class="ops">${ops}</ol>
+</div>
+</section>
+<div class="rside">
+<section class="card pt point">
+<div class="missed${label.all ? " all" : ""}"><span class="num" aria-hidden="true">${ans.n}</span><div><h2 class="mh">${esc(label.text)}</h2><p class="answer">${esc(ans.text)}</p><p class="explain">${esc(doc.explain)}</p></div></div>
+<figure class="say guest-quote">
 <figcaption>${esc(doc.guest)}, a guest on the show, said:</figcaption>
 <blockquote><p>${esc(doc.quote)}</p></blockquote>
-<p class="episode">${esc(doc.episode_title)} · ${esc(doc.episode_date)}</p>
+${clipBy(doc)}
 </figure>
-${clipBlock(doc)}
-${credit}
-<div class="picks-compare">${list("You picked", picks)}${models.map((m) => list(`${modelName(m)} picked`, doc.claude[m].picks)).join("")}</div>
-<div class="actions"><button class="btn primary" id="next" type="button">${last ? "See your score" : "Next document"}</button></div>`;
+</section>
+<div class="act"><p class="act-text">${r.idx + 1} of ${r.ids.length} done. <span class="credit">${creditLink}.</span></p><button class="btn primary" id="next" type="button">${last ? "See your score" : "Next document"}</button></div>
+</div>
+</div>`;
 }
 
 function scoreCard(r) {
   const docs = r.ids.map((id) => byId.get(id));
   const score = scoreRound(docs, r.picks, models);
-  const squares = score.perDoc.map((p) => (p.caught ? "🟩" : "🟥")).join("");
   const missed = docs.filter((d, i) => !score.perDoc[i].caught);
   const watch = missed.length
-    ? `<h3>Watch these</h3><ul class="watch">${missed
+    ? `<section class="card sec watch-card"><h2>Watch these</h2><ul class="watch">${missed
         .map((d) => {
           const c = parseClip(d.clip_url);
-          const at = c ? ` (${formatTime(c.start)})` : "";
+          const at = c ? ` from ${formatTime(c.start)}` : "";
           return `<li><p class="answer">${esc(d.options.find((o) => o.id === d.answer).text)}</p><p class="muted">${esc(d.guest)}, a guest on the show. <a class="clip-link" href="${esc(d.clip_url)}" rel="noopener">Watch${at}</a></p></li>`;
         })
-        .join("")}</ul>${credit}`
+        .join("")}</ul><p class="credit">${creditLink}</p></section>`
     : "";
-  const rows = tally(state.history)
+  const rows = docRows(docs, r.picks, models)
+    .map(
+      (row, i) => `<li class="doc-row"><span class="num" aria-hidden="true">${i + 1}</span><span class="dt">${esc(row.type_label)}</span><span class="pills">${["you", ...models]
+        .map((k) => `<span class="pp" data-who="${k}"><span class="wn">${esc(short(k))}</span> ${pill(row.hits[k])}</span>`)
+        .join("")}</span></li>`,
+    )
+    .join("");
+  const tallyRows = tally(state.history)
     .map((t) => `<li><span>${esc(t.type_label)}</span> <span>${t.caught} of ${t.answered}</span></li>`)
     .join("");
+  const line = scoreLine(score, "You");
+  const cut = line.indexOf(".") + 1;
   return `<section class="score-card">
-<h2 class="step-title">${esc(descriptor(score.total, game.tagline))}</h2>
-<p class="squares">${squares}</p>
-<p class="score-line">${esc(scoreLine(score, "You"))}</p>
-<div class="share">
-<button class="btn primary" id="copy" type="button">Copy your score</button>
-<span class="copied" aria-live="polite"></span>
+<h1 class="step-title score-line">${esc(line.slice(0, cut))} <mark>${esc(line.slice(cut).trim())}</mark></h1>
+<p class="meta"><span>Round done</span>${dot}<span>The guest's point, document by document</span></p>
+<div class="score-cols">
+<section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
+<section class="card sec share">
+<h2>Paste it in the thread</h2>
 <pre id="share-text">${esc(shareText(score, game.tagline))}</pre>
+<div class="share-act"><button class="btn primary" id="copy" type="button">Copy your score</button><span class="copied" aria-live="polite"></span></div>
+</section>
 </div>
+<div class="score-more">
 ${watch}
-<h3>By document type, all rounds</h3>
-<ul class="tally">${rows}</ul>
-<div class="actions"><button class="btn primary" id="again" type="button">Play another round</button>
-<a class="btn" href="/how/">How we measured</a></div>
+<section class="card sec"><h2>By document type, all rounds</h2>
+<ul class="tally">${tallyRows}</ul></section>
+</div>
+<div class="act"><button class="btn primary" id="again" type="button">Play another round</button>
+<a class="btn ghost" href="/how/">How we measured</a></div>
 </section>`;
 }
 
@@ -229,26 +273,88 @@ function currentDoc() {
 function render() {
   const r = state.round;
   const doc = currentDoc();
+  const wide = WIDE.matches;
+  const step = viewStep(r.step, wide);
   const screens = { read: readScreen, pick: pickScreen, reveal: revealScreen };
-  app.className = `screen ${r.step}`;
-  app.dataset.step = r.step;
-  app.dataset.docId = r.step === "done" ? "" : doc.id;
-  app.innerHTML = r.step === "done" ? scoreCard(r) : screens[r.step](r, doc);
+  app.className = `screen ${step}`;
+  app.dataset.step = step;
+  app.dataset.docId = step === "done" ? "" : doc.id;
+  app.innerHTML = step === "done" ? scoreCard(r) : screens[step](r, doc, wide);
   window.scrollTo(0, 0);
-  const h = app.querySelector(".progress, h2");
+  const h = app.querySelector("h1");
   if (h) {
     h.setAttribute("tabindex", "-1");
     h.focus({ preventScroll: true });
   }
+  if (step === "reveal") watchMap();
 }
 
 function renderPicks() {
-  // Re-render the pick screen in place without jumping to the top.
-  const y = window.scrollY;
-  const r = state.round;
-  app.innerHTML = pickScreen(r, currentDoc());
-  window.scrollTo(0, y);
+  // Re-render only the options and the bar, so the document and the scroll position stay put.
+  const side = app.querySelector(".pick-side");
+  side.innerHTML = pickSide(state.round, currentDoc(), WIDE.matches);
 }
+
+// ---------- the "Who picked what" lines ----------
+// One SVG path per pick, from the player's name to the option's node. Each path starts with a
+// straight run on the name's own row to a shared x past every label, then curves to the node, so
+// no line crosses a name, a pill or an option's text.
+const COLOR = { you: "var(--you)", sonnet: "var(--sonnet)", opus: "var(--opus)" };
+function drawMap() {
+  const net = app.querySelector(".net");
+  if (!net) return;
+  const svg = net.querySelector("svg.lines");
+  const R = net.getBoundingClientRect();
+  svg.setAttribute("width", R.width);
+  svg.setAttribute("height", R.height);
+  svg.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`);
+  const whos = [...net.querySelectorAll(".who")];
+  const labelRight = Math.max(...whos.flatMap((w) => [...w.children].map((c) => c.getBoundingClientRect().right))) - R.left;
+  const xs = labelRight + 8;
+  let out = "";
+  for (const w of whos) {
+    const k = w.dataset.who;
+    const name = w.querySelector(".wn").getBoundingClientRect();
+    const x0 = name.right - R.left + 5;
+    const y1 = name.top + name.height / 2 - R.top;
+    for (const o of net.querySelectorAll(".op")) {
+      if (!o.dataset.p.split(" ").includes(k)) continue;
+      const b = o.querySelector(".nd").getBoundingClientRect();
+      const x2 = b.left - R.left + 2;
+      const y2 = b.top + b.height / 2 - R.top;
+      const dx = (x2 - xs) * 0.55;
+      const hit = o.classList.contains("ans");
+      out += `<path data-who="${k}" data-option-id="${o.dataset.optionId}" d="M${x0.toFixed(1)},${y1.toFixed(1)} H${xs.toFixed(1)} C${(xs + dx).toFixed(1)},${y1.toFixed(1)} ${(x2 - dx).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${COLOR[k] || "var(--ink)"}" stroke-width="${hit ? 5 : 2}"/>`;
+    }
+  }
+  svg.innerHTML = out;
+  net.dataset.drawn = String(Date.now());
+}
+
+let mapObserver = null;
+function watchMap() {
+  if (mapObserver) mapObserver.disconnect();
+  const net = app.querySelector(".net");
+  if (!net) return;
+  drawMap();
+  if ("ResizeObserver" in window) {
+    mapObserver = new ResizeObserver(() => requestAnimationFrame(drawMap));
+    mapObserver.observe(net);
+  }
+  document.fonts?.ready.then(() => requestAnimationFrame(drawMap));
+}
+window.addEventListener("resize", () => requestAnimationFrame(drawMap));
+window.addEventListener("orientationchange", () => setTimeout(drawMap, 150));
+document.fonts?.addEventListener?.("loadingdone", () => requestAnimationFrame(drawMap));
+
+// Crossing the 1000 px line switches between the phone flow (read, then pick) and the side-by-side pick.
+WIDE.addEventListener?.("change", () => {
+  if (state.round && ["read", "pick"].includes(state.round.step)) {
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+});
 
 async function copyScore() {
   const pre = app.querySelector("#share-text");
@@ -266,11 +372,27 @@ async function copyScore() {
   }
 }
 
+function playClip(a) {
+  const frame = document.createElement("div");
+  frame.className = "player";
+  frame.innerHTML = `<iframe src="${esc(a.dataset.embed)}&autoplay=1" title="Clip" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  a.closest(".by").before(frame);
+  a.closest(".by").classList.add("playing");
+  a.remove();
+}
+
 app.addEventListener("click", (e) => {
+  const th = e.target.closest("a.th[data-embed]");
+  if (th) {
+    e.preventDefault();
+    playClip(th);
+    return;
+  }
   const t = e.target.closest("button");
   if (!t || !state.round || !game) return;
   const r = state.round;
   if (t.id === "to-pick") go("pick");
+  else if (t.id === "to-read") go("read");
   else if (t.dataset.optionId) {
     const doc = currentDoc();
     r.picks[doc.id] = togglePick(r.picks[doc.id] || [], t.dataset.optionId, game.pick_count);

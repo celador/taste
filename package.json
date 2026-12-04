@@ -1,6 +1,7 @@
 {
   "name": "taste",
   "private": true,
+  "description": "The Taste Game: 5 PM docs. Can you out-judge Claude? A game and benchmark built on The Growth Podcast transcripts.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs --data data --mode prod",
@@ -9,6 +10,7 @@
     "test": "vitest run",
     "test:e2e": "npm run build:dev && playwright test",
     "screens": "npm run build && node scripts/screens.mjs",
+    "capture": "node scripts/capture.mjs",
     "check": "npm test && npm run test:e2e",
     "deploy": "npm run build && npx wrangler deploy"
   },

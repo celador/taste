@@ -32,6 +32,7 @@ const text = (html) =>
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
 const numbers = (t) => [...t.matchAll(/\d{4}-\d{2}-\d{2}|[−+]?\d(?:[\d,]*\d)?(?:\.\d+)?%?/g)].map((m) => m[0]);
+const MODEL_NAMES = { sonnet: "Claude Sonnet", opus: "Claude Opus" };
 const one = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
 let out;
@@ -97,6 +98,19 @@ describe("game numbers match the raw Claude runs", () => {
     }
     expect(home).toContain(`of ${game.docs.length} documents`);
     expect(how).toContain(`${fmt === "pick3" ? "37.5%" : "12.5%"} of the time`);
+  });
+
+  it("/how/ discloses the shared first document and how Claude did on it, from the raw runs", () => {
+    const first = game.first_doc;
+    expect(first).toBe("E009"); // John, 2026-12-04
+    const d = game.docs.find((x) => x.id === first);
+    const did = (m, i) => {
+      const r = runs.find((x) => x.id === first && x.model === m && x.format === fmt);
+      return `${MODEL_NAMES[m]} ${r.hit ? "caught" : "missed"} ${i === 0 ? "the guest's point" : "it"}`;
+    };
+    const how = text(page("how/index.html"));
+    expect(how).toContain(`Every player's first round starts with the same document (${d.kind}).`);
+    expect(how).toContain(`On it, ${models.map(did).join(" and ")}, so a first-round score against Claude starts from there.`);
   });
 
   it("clip alignment count matches game.json", () => {

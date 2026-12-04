@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Every document, every step, at phone and laptop widths: no sideways scroll, no broken layout.
+// Every document, every step, at phone and laptop widths: no sideways scroll, no broken layout, and on
+// the reveal no map line crossing a player's name, a pill or an option's text.
 // A round only covers 5 documents, so this walks all of them by seeding the saved round state.
 //   node scripts/sweep-docs.mjs [--base http://127.0.0.1:4780] [--widths 390,1280]
 // Headless Chromium only. YouTube is blocked so no video loads.
@@ -34,14 +35,38 @@ for (const width of widths) {
       await page.evaluate((s) => localStorage.setItem("taste:v1", JSON.stringify(s)), state);
       await page.goto(`${base}/`);
       await page.waitForFunction((st) => document.querySelector("#app")?.dataset.step === st, step, { timeout: 5000 }).catch(() => {});
-      const r = await page.evaluate(() => ({
-        step: document.querySelector("#app")?.dataset.step,
-        doc: document.querySelector("#app")?.dataset.docId,
-        over: document.documentElement.scrollWidth - window.innerWidth,
-        credit: !!document.querySelector("a.credit-link[href='https://www.news.aakashg.com']"),
-      }));
+      if (step === "reveal") await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
+      const r = await page.evaluate(() => {
+        const rects = [...document.querySelectorAll(".who .wn, .who .pill, .op .t")].map((e) => e.getBoundingClientRect());
+        const crossings = [];
+        const paths = [...document.querySelectorAll("svg.lines path")];
+        for (const p of paths) {
+          const svg = p.ownerSVGElement.getBoundingClientRect();
+          const len = p.getTotalLength();
+          for (let s = 3; s < len - 3; s += 2) {
+            const pt = p.getPointAtLength(s);
+            const x = svg.left + pt.x, y = svg.top + pt.y;
+            if (rects.some((q) => x > q.left + 1 && x < q.right - 1 && y > q.top + 1 && y < q.bottom - 1)) {
+              crossings.push(`${p.dataset.who}->${p.dataset.optionId}`);
+              break;
+            }
+          }
+        }
+        return {
+          step: document.querySelector("#app")?.dataset.step,
+          doc: document.querySelector("#app")?.dataset.docId,
+          over: document.documentElement.scrollWidth - window.innerWidth,
+          credit: !!document.querySelector("a.credit-link[href='https://www.news.aakashg.com']"),
+          paths: paths.length,
+          crossings,
+        };
+      });
       checked++;
-      if (r.step !== step || r.doc !== d.id) problems.push(`${width} ${d.id} ${step}: did not render (got ${r.step} ${r.doc})`);
+      // At 1000 px and wider the read step shows as the side-by-side pick screen.
+      const want = step === "read" && width >= 1000 ? "pick" : step;
+      if (r.step !== want || r.doc !== d.id) problems.push(`${width} ${d.id} ${step}: did not render (got ${r.step} ${r.doc})`);
+      if (step === "reveal" && r.paths !== 9) problems.push(`${width} ${d.id} reveal: ${r.paths} map lines, expected 9`);
+      if (r.crossings.length) problems.push(`${width} ${d.id} reveal: lines cross labels: ${r.crossings.join(", ")}`);
       if (r.over > 0) problems.push(`${width} ${d.id} ${step}: ${r.over}px sideways scroll`);
       if (step === "reveal" && !r.credit) problems.push(`${width} ${d.id} reveal: no credit link`);
     }

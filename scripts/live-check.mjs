@@ -54,7 +54,13 @@ async function round({ label, width, countsDown = false, pattern = [true, false,
   await page.goto(`${base}/`);
   const game = await page.evaluate(async () => (await fetch("/data/game.json")).json());
   const h1 = await page.locator("h1").textContent();
-  check(h1 === `Taste: 5 PM docs. ${game.tagline}`, `${label}: headline "${h1}"`);
+  check(h1 === `5 PM docs. ${game.tagline}`, `${label}: headline "${h1}"`);
+  const title = await page.title();
+  check(title === `The Taste Game: 5 PM docs. ${game.tagline}`, `${label}: title "${title}"`);
+  const og = await page.locator('meta[property="og:title"]').getAttribute("content");
+  check(og === title, `${label}: link preview title "${og}"`);
+  const brand = await page.locator("header .brand").textContent();
+  check(brand.startsWith("The Taste Game"), `${label}: header "${brand}"`);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${base}/`);
   await page.locator("#start:not([disabled])").waitFor();
@@ -63,14 +69,19 @@ async function round({ label, width, countsDown = false, pattern = [true, false,
   await page.locator("#start").click();
   const played = [];
   for (let i = 0; i < 5; i++) {
-    await page.locator('#app[data-step="read"]').waitFor();
+    // Phones read first; at 1000 px and wider the document sits beside the options.
+    await page.locator(`#app[data-step="${width >= 1000 ? "pick" : "read"}"]`).waitFor();
     const id = await page.locator("#app").getAttribute("data-doc-id");
     const doc = game.docs.find((d) => d.id === id);
     if (i === 0) check(id === game.first_doc, `${label}: first doc is ${game.first_doc} (got ${id})`);
-    await over(`read ${id}`);
-    if (i === 0) await snap("read");
-    await page.locator("#to-pick").click();
-    await page.locator('#app[data-step="pick"]').waitFor();
+    if (width < 1000) {
+      await over(`read ${id}`);
+      if (i === 0) await snap("read");
+      await page.locator("#to-pick").click();
+      await page.locator('#app[data-step="pick"]').waitFor();
+    } else {
+      check(await page.locator(".doc .paper").isVisible(), `${label}: ${id} document beside the options`);
+    }
     const others = doc.options.map((o) => o.id).filter((o) => o !== doc.answer);
     const picks = pattern[i] ? [doc.answer, ...others.slice(0, game.pick_count - 1)] : others.slice(0, game.pick_count);
     for (const p of picks) await page.locator(`[data-option-id="${p}"]`).click();
@@ -78,8 +89,11 @@ async function round({ label, width, countsDown = false, pattern = [true, false,
     if (i === 0) await snap("pick");
     await page.locator("#lock").click();
     await page.locator('#app[data-step="reveal"]').waitFor();
-    const verdict = await page.locator(".verdict").textContent();
+    const verdict = await page.locator(".verdict .lead").textContent();
     check(verdict === (pattern[i] ? "You caught it." : "You missed it."), `${label}: ${id} verdict "${verdict}"`);
+    await page.waitForFunction(() => document.querySelectorAll("svg.lines path").length > 0);
+    const lines = await page.locator("svg.lines path").count();
+    check(lines === 3 * (1 + Object.keys(game.models).length), `${label}: ${id} map has ${lines} lines`);
     const credit = await page.locator("#app a.credit-link[href='https://www.news.aakashg.com']").count();
     check(credit > 0, `${label}: ${id} reveal has the credit line`);
     const pctShown = await page.locator(".player-pct").count();
@@ -120,8 +134,19 @@ async function round({ label, width, countsDown = false, pattern = [true, false,
 
 const results = {};
 results.phone = await round({ label: "phone 390", width: 390, shoot: true });
-results.laptop = await round({ label: "laptop 1280", width: 1280, shoot: true });
+results.laptop = await round({ label: "laptop 1440", width: 1440, shoot: true });
 results.down = await round({ label: "count down 390", width: 390, countsDown: true });
+{
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(`${base}/how/`);
+  const how = (await page.locator("main").textContent()).replace(/\s+/g, " ");
+  check(/Every player's first round starts with the same document/.test(how), "/how/: first-document disclosure");
+  check((await page.title()).startsWith("The Taste Game: "), "/how/: title");
+  await page.goto(`${base}/pain/`);
+  check((await page.title()).startsWith("The Taste Game: "), "/pain/: title");
+  await ctx.close();
+}
 await browser.close();
 console.log(JSON.stringify({ posted: { phone: results.phone, laptop: results.laptop } }));
 if (fail.length) {

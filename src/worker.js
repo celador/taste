@@ -1,4 +1,4 @@
-// Taste Worker: static site from ASSETS plus the live answer count.
+// The Taste Game Worker: static site from ASSETS plus the live answer count.
 // The count stores, per document, answered and caught. No cookies, accounts, IPs or timestamps.
 import { SITE_URL, LEGACY_HOSTS, MIN_ANSWERS_FOR_PCT } from "./lib/config.js";
 

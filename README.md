@@ -1,8 +1,8 @@
-# Taste: 5 PM docs. Can you out-judge Claude?
+# The Taste Game: 5 PM docs. Can you out-judge Claude?
 
 **Play it: https://taste.elier.ai**
 
-A web game built on the transcripts of
+The Taste Game is a web game built on the transcripts of
 [The Growth Podcast with Aakash Gupta](https://www.news.aakashg.com). You read a short PM document,
 pick the 3 problems that matter most out of 8, and see whether you caught the one a guest on the
 show called out. Claude Sonnet and Claude Opus took the same test on all 120 documents.
@@ -21,7 +21,9 @@ No install, no sign-up, no cookies, no model calls at play time. Progress stays 
 browser (`localStorage`). The only server state is a per-document count of answers and catches.
 
 - `/` the game: rounds of 5 documents, read → pick → reveal, then a score card with a text score
-  you can paste into a comment.
+  you can paste into a comment. At 1000 px and wider the document and the 8 options sit side by
+  side; phones read first, then pick. Every player's first round opens with the same document
+  (E009, a PQL definition); `/how/` says how Claude did on it.
 - [`/how/`](https://taste.elier.ai/how/) how it was measured, with every number and the limits.
 - [`/pain/`](https://taste.elier.ai/pain/) the Pain Index: what 166 episodes say hurts for PMs,
   and episode ideas for the pains that rarely get a concrete fix.
@@ -79,10 +81,11 @@ needs the transcripts, which are not in this repo.
 | `src/client/app.js` | The game in the browser |
 | `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` |
 | `src/worker.js` | Cloudflare Worker: static assets, `GET /api/counts`, `POST /api/answer` |
-| `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `screens.mjs`, `og.mjs` |
+| `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `screens.mjs`, `og.mjs` |
+| `static/fonts/` | Inter and Oswald, self-hosted (SIL Open Font License, licence files beside them); no font or script requests to third parties |
 | `test/`, `e2e/` | Unit, build, Worker and number-traceability tests; headless end-to-end tests |
 | `fixtures/` | Made-up data for development (`"fixture": true`); a production build refuses it |
-| `docs/screens/` | Screenshots of every step and page at 390 and 1280 px |
+| `docs/screens/` | Screenshots of every step and page at 390 and 1440 px |
 
 Not in this repo: the transcripts, and any bulk dump of quotes. Quotes appear only where the site
 shows them, each with the guest's name and a link to the moment in the episode.
@@ -99,7 +102,8 @@ npm test                         # unit, build, Worker and number-traceability t
 npx playwright install chromium
 npm run test:e2e                 # headless end-to-end tests on fixtures
 node scripts/serve.mjs           # http://127.0.0.1:4780: the real Worker in Node with a local D1
-node scripts/sweep-docs.mjs      # every document, every step, 390 and 1280 px: no sideways scroll
+node scripts/sweep-docs.mjs      # every document, every step, 390 and 1280 px: no sideways scroll,
+                                 # no reveal-map line crossing a label
 ```
 
 Replay Claude on the game with the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI

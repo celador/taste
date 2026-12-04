@@ -28,7 +28,14 @@ export async function startFresh(page) {
   await page.goto("/");
   await expect(page.locator("#start")).toBeEnabled();
   await page.locator("#start").click();
-  await expect(page.locator("#app")).toHaveAttribute("data-step", "read");
+  // Phones start on the read step; at 1000 px and wider the document sits beside the options.
+  await expect(page.locator("#app")).toHaveAttribute("data-step", /^(read|pick)$/);
+}
+
+// Phones: read → pick. Wide screens are already on pick.
+export async function toPick(page) {
+  if ((await page.locator("#app").getAttribute("data-step")) === "read") await page.locator("#to-pick").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-step", "pick");
 }
 
 export const currentDocId = (page) => page.locator("#app").getAttribute("data-doc-id");
@@ -37,9 +44,8 @@ export const currentDocId = (page) => page.locator("#app").getAttribute("data-do
 export async function playDoc(page, game, catchIt) {
   const id = await currentDocId(page);
   const doc = game.docs.find((d) => d.id === id);
-  await expect(page.locator(".fictional")).toHaveText("A fictional document, written for this test.");
-  await page.locator("#to-pick").click();
-  await expect(page.locator("#app")).toHaveAttribute("data-step", "pick");
+  await expect(page.locator(".fictional")).toHaveText("Fictional, written for this test");
+  await toPick(page);
   const others = doc.options.map((o) => o.id).filter((o) => o !== doc.answer);
   const picks = catchIt ? [doc.answer, ...others.slice(0, game.pick_count - 1)] : others.slice(0, game.pick_count);
   for (const p of picks) await page.locator(`[data-option-id="${p}"]`).click();

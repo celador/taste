@@ -30,10 +30,16 @@ test("no sideways scroll on any page or game step at 390, 500 and 1280", async (
   }
 });
 
-test("the pick step has no sideways scroll, document re-opened", async ({ page }) => {
+test("the pick step has no sideways scroll, document re-opened", async ({ page }, info) => {
   await startFresh(page);
-  await page.locator("#to-pick").click();
-  await page.locator("details.again").evaluate((d) => (d.open = true));
+  if (info.project.name === "phone") {
+    await page.locator("#to-pick").click();
+    await page.locator("#to-read").click();
+    await expect(page.locator("#app")).toHaveAttribute("data-step", "read");
+    await noSidewaysScroll(page);
+    await page.locator("#to-pick").click();
+  }
+  await expect(page.locator("#app")).toHaveAttribute("data-step", "pick");
   await noSidewaysScroll(page);
 });
 
