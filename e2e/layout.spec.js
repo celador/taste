@@ -153,6 +153,20 @@ test("score card: You, Sonnet and Opus line up in columns across the document ro
   }
 });
 
+test("score card: the top row and the bottom row split at the same point", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "wide layouts");
+  await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
+  for (const width of [800, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await toScoreCard(page);
+    await expect(page.locator(".watch-card")).toBeVisible();
+    const x = (sel) => page.locator(sel).evaluate((e) => e.closest(".card").getBoundingClientRect().left);
+    const top = await x(".share #share-text");
+    const bottom = await x(".tally");
+    expect(Math.abs(top - bottom), `at ${width}px: top row's 2nd column at ${top}, bottom row's at ${bottom}`).toBeLessThanOrEqual(2);
+  }
+});
+
 test("score card ends on one action: Play another round, no second button", async ({ page }) => {
   await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
   await toScoreCard(page);

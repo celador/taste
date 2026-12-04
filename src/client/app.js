@@ -247,15 +247,13 @@ function scoreCard(r) {
   return `<section class="score-card">
 <h1 class="step-title score-line">${esc(line.slice(0, cut))} <mark>${esc(line.slice(cut).trim())}</mark></h1>
 <p class="meta"><span>Round done</span>${dot}<span>The guest's point, document by document</span></p>
-<div class="score-cols">
+<div class="score-grid">
 <section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
 <section class="card sec share">
 <h2>Your score, ready to paste</h2>
 <pre id="share-text">${esc(shareText(score, game.tagline))}</pre>
 <div class="share-act"><button class="btn primary" id="copy" type="button">Copy your score</button><span class="copied" aria-live="polite"></span></div>
 </section>
-</div>
-<div class="score-more">
 ${watch}
 <section class="card sec"><h2>By document type, all rounds</h2>
 <ul class="tally">${tallyRows}</ul></section>
