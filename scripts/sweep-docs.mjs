@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// Every document, every step, at phone and laptop widths: no sideways scroll, no broken layout.
+// A round only covers 5 documents, so this walks all of them by seeding the saved round state.
+//   node scripts/sweep-docs.mjs [--base http://127.0.0.1:4780] [--widths 390,1280]
+// Headless Chromium only. YouTube is blocked so no video loads.
+import { chromium } from "@playwright/test";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
+);
+const base = args.base || "http://127.0.0.1:4780";
+const widths = (args.widths || "390,1280").split(",").map(Number);
+
+const browser = await chromium.launch({ headless: true });
+const game = await (await fetch(`${base}/data/game.json`, { headers: { "user-agent": "Mozilla/5.0" } })).json();
+const problems = [];
+let checked = 0;
+for (const width of widths) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 500, hasTouch: width < 500 });
+  const page = await ctx.newPage();
+  await page.route(/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/, (r) => r.abort());
+  await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
+  await page.goto(`${base}/`);
+  for (const d of game.docs) {
+    for (const step of ["read", "pick", "reveal"]) {
+      const picks = d.claude.sonnet.picks;
+      const state = {
+        seen: [],
+        history: [],
+        rounds: 1,
+        posted: [d.id],
+        round: { ids: [d.id], idx: 0, step, picks: { [d.id]: picks }, order: { [d.id]: d.options.map((o) => o.id) } },
+      };
+      await page.evaluate((s) => localStorage.setItem("taste:v1", JSON.stringify(s)), state);
+      await page.goto(`${base}/`);
+      await page.waitForFunction((st) => document.querySelector("#app")?.dataset.step === st, step, { timeout: 5000 }).catch(() => {});
+      const r = await page.evaluate(() => ({
+        step: document.querySelector("#app")?.dataset.step,
+        doc: document.querySelector("#app")?.dataset.docId,
+        over: document.documentElement.scrollWidth - window.innerWidth,
+        credit: !!document.querySelector("a.credit-link[href='https://www.news.aakashg.com']"),
+      }));
+      checked++;
+      if (r.step !== step || r.doc !== d.id) problems.push(`${width} ${d.id} ${step}: did not render (got ${r.step} ${r.doc})`);
+      if (r.over > 0) problems.push(`${width} ${d.id} ${step}: ${r.over}px sideways scroll`);
+      if (step === "reveal" && !r.credit) problems.push(`${width} ${d.id} reveal: no credit link`);
+    }
+  }
+  await ctx.close();
+}
+await browser.close();
+console.log(`checked ${checked} screens (${game.docs.length} docs × 3 steps × ${widths.length} widths) on ${base}`);
+if (problems.length) {
+  console.log(problems.join("\n"));
+  process.exit(1);
+}
+console.log("no problems");

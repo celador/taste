@@ -105,7 +105,7 @@ describe("dev build from fixtures", () => {
     expect(html).toMatch(/71%/);
     expect(html).toMatch(/90%/);
     expect(html).toMatch(/6\.7 points/);
-    expect((html.match(/<li class="limit">/g) || []).length).toBe(5);
+    expect((html.match(/<li class="limit">/g) || []).length).toBe(7);
     expect(html).toMatch(/href="https:\/\/github\.com\/celador\/taste"/);
     expect(html).not.toMatch(/undefined|NaN/);
   });

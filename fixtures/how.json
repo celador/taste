@@ -18,7 +18,48 @@
  "docs_kept": 8,
  "docs_dropped": 0,
  "leak_check": {
-  "rate": 0.14,
-  "chance": 0.125
- }
+  "chance": 0.125,
+  "sonnet": {
+   "hits": 12,
+   "n": 120,
+   "rate": 0.1
+  },
+  "opus": {
+   "hits": 24,
+   "n": 120,
+   "rate": 0.2
+  }
+ },
+ "grader_sample": 20,
+ "principles_gain_ci95_points": [
+  -0.8,
+  14.2
+ ],
+ "other_format": {
+  "format": "pick1",
+  "chance": 0.125,
+  "sonnet": {
+   "hits": 50,
+   "n": 120,
+   "rate": 0.417,
+   "ci95": [
+    0.33,
+    0.5
+   ]
+  },
+  "opus": {
+   "hits": 60,
+   "n": 120,
+   "rate": 0.5,
+   "ci95": [
+    0.41,
+    0.59
+   ]
+  }
+ },
+ "drop_rules": [
+  "1: fixture rule one",
+  "2: fixture rule two",
+  "3: fixture rule three"
+ ]
 }

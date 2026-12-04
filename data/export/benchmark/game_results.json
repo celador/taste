@@ -1,0 +1,471 @@
+{
+ "n_docs": 120,
+ "chance": {
+  "pick3": 0.375,
+  "pick1": 0.125
+ },
+ "models": {
+  "sonnet": [
+   "claude-sonnet-5-5"
+  ],
+  "opus": [
+   "claude-opus-5-5"
+  ]
+ },
+ "scores": {
+  "sonnet_pick3": {
+   "n": 120,
+   "hits": 78,
+   "rate": 0.65,
+   "ci95": [
+    0.561,
+    0.729
+   ],
+   "by_type": {
+    "ai_feature_agent": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "eval_plan": {
+     "n": 9,
+     "hits": 8,
+     "rate": 0.889
+    },
+    "hiring_interview": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "launch_gtm": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "metrics_experiment": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "prd_spec": {
+     "n": 12,
+     "hits": 4,
+     "rate": 0.333
+    },
+    "prompt_context": {
+     "n": 11,
+     "hits": 8,
+     "rate": 0.727
+    },
+    "prototype_design": {
+     "n": 10,
+     "hits": 9,
+     "rate": 0.9
+    },
+    "roadmap_prioritization": {
+     "n": 11,
+     "hits": 9,
+     "rate": 0.818
+    },
+    "strategy": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "writing_communication": {
+     "n": 12,
+     "hits": 7,
+     "rate": 0.583
+    }
+   },
+   "missed": [
+    "E004",
+    "E006",
+    "E007",
+    "E009",
+    "E011",
+    "E014",
+    "E016",
+    "E017",
+    "E018",
+    "E023",
+    "E025",
+    "E028",
+    "E033",
+    "E037",
+    "E041",
+    "E042",
+    "E044",
+    "E052",
+    "E053",
+    "E059",
+    "E066",
+    "E067",
+    "E075",
+    "E076",
+    "E077",
+    "E079",
+    "E083",
+    "E087",
+    "E088",
+    "E095",
+    "E098",
+    "E100",
+    "E107",
+    "E108",
+    "E109",
+    "E110",
+    "E112",
+    "E114",
+    "E115",
+    "E117",
+    "E118",
+    "E119"
+   ]
+  },
+  "sonnet_pick1": {
+   "n": 120,
+   "hits": 57,
+   "rate": 0.475,
+   "ci95": [
+    0.388,
+    0.564
+   ],
+   "by_type": {
+    "ai_feature_agent": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "eval_plan": {
+     "n": 9,
+     "hits": 5,
+     "rate": 0.556
+    },
+    "hiring_interview": {
+     "n": 11,
+     "hits": 4,
+     "rate": 0.364
+    },
+    "launch_gtm": {
+     "n": 11,
+     "hits": 4,
+     "rate": 0.364
+    },
+    "metrics_experiment": {
+     "n": 11,
+     "hits": 5,
+     "rate": 0.455
+    },
+    "prd_spec": {
+     "n": 12,
+     "hits": 3,
+     "rate": 0.25
+    },
+    "prompt_context": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "prototype_design": {
+     "n": 10,
+     "hits": 3,
+     "rate": 0.3
+    },
+    "roadmap_prioritization": {
+     "n": 11,
+     "hits": 9,
+     "rate": 0.818
+    },
+    "strategy": {
+     "n": 11,
+     "hits": 5,
+     "rate": 0.455
+    },
+    "writing_communication": {
+     "n": 12,
+     "hits": 7,
+     "rate": 0.583
+    }
+   },
+   "missed": [
+    "E002",
+    "E004",
+    "E006",
+    "E007",
+    "E009",
+    "E011",
+    "E013",
+    "E014",
+    "E015",
+    "E016",
+    "E017",
+    "E018",
+    "E019",
+    "E023",
+    "E025",
+    "E028",
+    "E032",
+    "E033",
+    "E037",
+    "E041",
+    "E042",
+    "E044",
+    "E046",
+    "E049",
+    "E050",
+    "E051",
+    "E052",
+    "E053",
+    "E057",
+    "E059",
+    "E060",
+    "E065",
+    "E066",
+    "E067",
+    "E068",
+    "E073",
+    "E074",
+    "E075",
+    "E076",
+    "E077",
+    "E079",
+    "E081",
+    "E083",
+    "E086",
+    "E087",
+    "E088",
+    "E090",
+    "E092",
+    "E093",
+    "E095",
+    "E098",
+    "E099",
+    "E100",
+    "E107",
+    "E108",
+    "E109",
+    "E110",
+    "E112",
+    "E114",
+    "E115",
+    "E117",
+    "E118",
+    "E119"
+   ]
+  },
+  "opus_pick3": {
+   "n": 120,
+   "hits": 92,
+   "rate": 0.767,
+   "ci95": [
+    0.683,
+    0.833
+   ],
+   "by_type": {
+    "ai_feature_agent": {
+     "n": 11,
+     "hits": 8,
+     "rate": 0.727
+    },
+    "eval_plan": {
+     "n": 9,
+     "hits": 8,
+     "rate": 0.889
+    },
+    "hiring_interview": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "launch_gtm": {
+     "n": 11,
+     "hits": 10,
+     "rate": 0.909
+    },
+    "metrics_experiment": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "prd_spec": {
+     "n": 12,
+     "hits": 5,
+     "rate": 0.417
+    },
+    "prompt_context": {
+     "n": 11,
+     "hits": 10,
+     "rate": 0.909
+    },
+    "prototype_design": {
+     "n": 10,
+     "hits": 10,
+     "rate": 1.0
+    },
+    "roadmap_prioritization": {
+     "n": 11,
+     "hits": 10,
+     "rate": 0.909
+    },
+    "strategy": {
+     "n": 11,
+     "hits": 8,
+     "rate": 0.727
+    },
+    "writing_communication": {
+     "n": 12,
+     "hits": 9,
+     "rate": 0.75
+    }
+   },
+   "missed": [
+    "E006",
+    "E007",
+    "E010",
+    "E011",
+    "E017",
+    "E018",
+    "E023",
+    "E025",
+    "E033",
+    "E042",
+    "E044",
+    "E053",
+    "E060",
+    "E065",
+    "E066",
+    "E075",
+    "E077",
+    "E083",
+    "E088",
+    "E095",
+    "E098",
+    "E107",
+    "E108",
+    "E110",
+    "E112",
+    "E115",
+    "E118",
+    "E119"
+   ]
+  },
+  "opus_pick1": {
+   "n": 120,
+   "hits": 77,
+   "rate": 0.642,
+   "ci95": [
+    0.553,
+    0.722
+   ],
+   "by_type": {
+    "ai_feature_agent": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "eval_plan": {
+     "n": 9,
+     "hits": 6,
+     "rate": 0.667
+    },
+    "hiring_interview": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "launch_gtm": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "metrics_experiment": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "prd_spec": {
+     "n": 12,
+     "hits": 5,
+     "rate": 0.417
+    },
+    "prompt_context": {
+     "n": 11,
+     "hits": 6,
+     "rate": 0.545
+    },
+    "prototype_design": {
+     "n": 10,
+     "hits": 9,
+     "rate": 0.9
+    },
+    "roadmap_prioritization": {
+     "n": 11,
+     "hits": 9,
+     "rate": 0.818
+    },
+    "strategy": {
+     "n": 11,
+     "hits": 7,
+     "rate": 0.636
+    },
+    "writing_communication": {
+     "n": 12,
+     "hits": 9,
+     "rate": 0.75
+    }
+   },
+   "missed": [
+    "E006",
+    "E007",
+    "E011",
+    "E013",
+    "E014",
+    "E016",
+    "E017",
+    "E018",
+    "E019",
+    "E023",
+    "E025",
+    "E028",
+    "E033",
+    "E037",
+    "E041",
+    "E042",
+    "E044",
+    "E050",
+    "E051",
+    "E052",
+    "E053",
+    "E059",
+    "E060",
+    "E066",
+    "E074",
+    "E075",
+    "E076",
+    "E077",
+    "E083",
+    "E087",
+    "E088",
+    "E092",
+    "E093",
+    "E095",
+    "E098",
+    "E107",
+    "E108",
+    "E110",
+    "E112",
+    "E115",
+    "E117",
+    "E118",
+    "E119"
+   ]
+  }
+ },
+ "decision": {
+  "format": "pick3",
+  "tagline": "Can you out-judge Claude?",
+  "needs_john": false,
+  "rule": "spec 6: Sonnet pick-3 <= 85% -> pick 3; else pick-1 <= 85% -> pick 1; else John decides"
+ }
+}

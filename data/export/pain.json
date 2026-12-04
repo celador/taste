@@ -1,0 +1,2712 @@
+{
+ "source": "The Growth Podcast with Aakash Gupta, 166 episodes (2024-08 to 2026-11)",
+ "credit_url": "https://www.news.aakashg.com",
+ "n_episodes": 166,
+ "n_pains": 4011,
+ "n_themes": 35,
+ "themes": [
+  {
+   "id": "T13",
+   "name": "AI output is wrong, generic and needs babysitting",
+   "definition": "AI tools give hallucinated, unpredictable, sycophantic or bland work, so users have to check everything, and outsourcing thinking to AI weakens craft.",
+   "episodes": 88,
+   "mentions": 224,
+   "mean_intensity": 2.59,
+   "pct_concrete": 0.571,
+   "pct_not_concrete": 0.429,
+   "pct_unsolved": 0.027,
+   "trend": {
+    "2024H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 1.79,
+     "per_episode": 0.324,
+     "share_of_episodes": 0.189
+    },
+    "2025H1": {
+     "mentions": 30,
+     "episodes": 18,
+     "per_100k_words": 5.07,
+     "per_episode": 0.652,
+     "share_of_episodes": 0.391
+    },
+    "2025H2": {
+     "mentions": 49,
+     "episodes": 22,
+     "per_100k_words": 14.51,
+     "per_episode": 1.485,
+     "share_of_episodes": 0.667
+    },
+    "2026H1": {
+     "mentions": 89,
+     "episodes": 25,
+     "per_100k_words": 25.24,
+     "per_episode": 2.967,
+     "share_of_episodes": 0.833
+    },
+    "2026H2": {
+     "mentions": 44,
+     "episodes": 16,
+     "per_100k_words": 18.91,
+     "per_episode": 2.2,
+     "share_of_episodes": 0.8
+    }
+   },
+   "early_per_100k": 3.33,
+   "late_per_100k": 22.73,
+   "trend_ratio": 6.07,
+   "trend_arrow": "↑↑",
+   "rank": 1,
+   "best_quotes": [
+    {
+     "speaker": "Caitlin Sullivan",
+     "quote": "I came up with all of these really nice sounding insights. And then when I went digging into the data myself or I presented it and someone asked questions I couldn't answer.",
+     "date": "2026-02-13",
+     "link": "https://www.youtube.com/watch?v=rzAGo_XML1U&t=3212s"
+    },
+    {
+     "speaker": "Ankit Shukla",
+     "quote": "it hallucinates, it has biases, it is indeterministic, and the reason is it gives you answers in full confidence, even if it is completely wrong.",
+     "date": "2025-07-27",
+     "link": "https://www.youtube.com/watch?v=MZlKnSJ_gaA&t=3340s"
+    },
+    {
+     "speaker": "Mike Bal",
+     "quote": "more people like that are junior that i've worked with tend to be like hey i put it in here like you said like i used ai i put this doc together and then i read it like but it doesn't make any sense",
+     "date": "2026-02-03",
+     "link": "https://www.youtube.com/watch?v=1C0daBcDBig&t=3520s"
+    }
+   ]
+  },
+  {
+   "id": "T23",
+   "name": "We keep building things nobody wants",
+   "definition": "Teams skip validation and ship features or whole startups that miss their metrics, go unused or never find product-market fit, and cheap AI building makes this worse.",
+   "episodes": 75,
+   "mentions": 139,
+   "mean_intensity": 3.02,
+   "pct_concrete": 0.561,
+   "pct_not_concrete": 0.439,
+   "pct_unsolved": 0.029,
+   "trend": {
+    "2024H2": {
+     "mentions": 37,
+     "episodes": 20,
+     "per_100k_words": 5.51,
+     "per_episode": 1.0,
+     "share_of_episodes": 0.541
+    },
+    "2025H1": {
+     "mentions": 36,
+     "episodes": 23,
+     "per_100k_words": 6.08,
+     "per_episode": 0.783,
+     "share_of_episodes": 0.5
+    },
+    "2025H2": {
+     "mentions": 34,
+     "episodes": 16,
+     "per_100k_words": 10.07,
+     "per_episode": 1.03,
+     "share_of_episodes": 0.485
+    },
+    "2026H1": {
+     "mentions": 10,
+     "episodes": 7,
+     "per_100k_words": 2.84,
+     "per_episode": 0.333,
+     "share_of_episodes": 0.233
+    },
+    "2026H2": {
+     "mentions": 22,
+     "episodes": 9,
+     "per_100k_words": 9.46,
+     "per_episode": 1.1,
+     "share_of_episodes": 0.45
+    }
+   },
+   "early_per_100k": 5.78,
+   "late_per_100k": 5.47,
+   "trend_ratio": 0.95,
+   "trend_arrow": "→",
+   "rank": 2,
+   "best_quotes": [
+    {
+     "speaker": "Abishek Viswanathan",
+     "quote": "Exceptionally expensive experiment that cost millions of dollars, but it's a mistake that I'll never make in my life again",
+     "date": "2025-02-18",
+     "link": "https://www.youtube.com/watch?v=7GjmKb8_3To&t=5566s"
+    },
+    {
+     "speaker": "Satish Mummareddy",
+     "quote": "I worked my ass off for eight years. And at the end of it, I realized that, hey, we were technologists looking for use cases for our work",
+     "date": "2025-03-14",
+     "link": "https://www.youtube.com/watch?v=ODpFomsUb_s&t=69s"
+    },
+    {
+     "speaker": "Stephanie Leue",
+     "quote": "I've built a product for over nine months without having enough evidence, actually. I fell in love with the product myself.",
+     "date": "2024-09-03",
+     "link": "https://www.youtube.com/watch?v=erql22ZbLWI&t=5335s"
+    }
+   ]
+  },
+  {
+   "id": "T01",
+   "name": "AI might make my PM job disappear",
+   "definition": "Fear that AI will automate the core of product management or other knowledge work, so the role shrinks, loses value or stops existing.",
+   "episodes": 57,
+   "mentions": 83,
+   "mean_intensity": 3.78,
+   "pct_concrete": 0.06,
+   "pct_not_concrete": 0.94,
+   "pct_unsolved": 0.169,
+   "trend": {
+    "2024H2": {
+     "mentions": 25,
+     "episodes": 18,
+     "per_100k_words": 3.73,
+     "per_episode": 0.676,
+     "share_of_episodes": 0.486
+    },
+    "2025H1": {
+     "mentions": 21,
+     "episodes": 13,
+     "per_100k_words": 3.55,
+     "per_episode": 0.457,
+     "share_of_episodes": 0.283
+    },
+    "2025H2": {
+     "mentions": 18,
+     "episodes": 12,
+     "per_100k_words": 5.33,
+     "per_episode": 0.545,
+     "share_of_episodes": 0.364
+    },
+    "2026H1": {
+     "mentions": 12,
+     "episodes": 9,
+     "per_100k_words": 3.4,
+     "per_episode": 0.4,
+     "share_of_episodes": 0.3
+    },
+    "2026H2": {
+     "mentions": 7,
+     "episodes": 5,
+     "per_100k_words": 3.01,
+     "per_episode": 0.35,
+     "share_of_episodes": 0.25
+    }
+   },
+   "early_per_100k": 3.64,
+   "late_per_100k": 3.25,
+   "trend_ratio": 0.9,
+   "trend_arrow": "→",
+   "rank": 3,
+   "best_quotes": [
+    {
+     "speaker": "Claire Vo",
+     "quote": "how do I justify candidly my existence on this team? And I don't think it's happening everywhere as aggressively as it might in the future, but I think it's going to happen.",
+     "date": "2025-03-04",
+     "link": "https://www.youtube.com/watch?v=EZQUrQzd280&t=115s"
+    },
+    {
+     "speaker": "Abishek Viswanathan",
+     "quote": "So product management, as we know, is going to die. And there is this new role of product engineering that is going to merge application engineers and product managers and become a single function in five years from now,",
+     "date": "2025-02-18",
+     "link": "https://www.youtube.com/watch?v=7GjmKb8_3To&t=3079s"
+    },
+    {
+     "speaker": "Meng To",
+     "quote": "but eventually you will get fired because ai will replace everyone at some point or we will find new ways to do our job in which ai cannot fire us",
+     "date": "2026-07-09",
+     "link": "https://www.youtube.com/watch?v=tTTG1Nn-kkw&t=4154s"
+    }
+   ]
+  },
+  {
+   "id": "T22",
+   "name": "Meetings, busywork and info overload eat my day",
+   "definition": "Meetings, status reporting, admin, messages and scattered tools crowd out deep, high-leverage product work.",
+   "episodes": 87,
+   "mentions": 195,
+   "mean_intensity": 2.45,
+   "pct_concrete": 0.733,
+   "pct_not_concrete": 0.267,
+   "pct_unsolved": 0.021,
+   "trend": {
+    "2024H2": {
+     "mentions": 23,
+     "episodes": 15,
+     "per_100k_words": 3.43,
+     "per_episode": 0.622,
+     "share_of_episodes": 0.405
+    },
+    "2025H1": {
+     "mentions": 64,
+     "episodes": 30,
+     "per_100k_words": 10.82,
+     "per_episode": 1.391,
+     "share_of_episodes": 0.652
+    },
+    "2025H2": {
+     "mentions": 34,
+     "episodes": 15,
+     "per_100k_words": 10.07,
+     "per_episode": 1.03,
+     "share_of_episodes": 0.455
+    },
+    "2026H1": {
+     "mentions": 41,
+     "episodes": 14,
+     "per_100k_words": 11.63,
+     "per_episode": 1.367,
+     "share_of_episodes": 0.467
+    },
+    "2026H2": {
+     "mentions": 33,
+     "episodes": 13,
+     "per_100k_words": 14.18,
+     "per_episode": 1.65,
+     "share_of_episodes": 0.65
+    }
+   },
+   "early_per_100k": 6.89,
+   "late_per_100k": 12.64,
+   "trend_ratio": 1.78,
+   "trend_arrow": "↑",
+   "rank": 4,
+   "best_quotes": [
+    {
+     "speaker": "Tal Raviv",
+     "quote": "the moment I go into Slack, it's over for my brain. I'm in like ping pong mode and there's no way that I'm going to sit down and do something that like requires my brain to do hard work.",
+     "date": "2025-03-21",
+     "link": "https://www.youtube.com/watch?v=sLI4KCjGXdQ&t=2809s"
+    },
+    {
+     "speaker": "Abhi Muchhal",
+     "quote": "I'm just overwhelmed with like the amount of slack notifications and pings. And I inevitably miss something like and then I get like, you don't want to be the guy who's like gets a response.",
+     "date": "2026-06-03",
+     "link": "https://www.youtube.com/watch?v=j1IOG8WoW1A&t=1283s"
+    },
+    {
+     "speaker": "Dan Olsen",
+     "quote": "you can get so sucked into that scrum apparatus that you're wholly consumed by develop, and you don't have any time for discovery or defining and actually doing your job.",
+     "date": "2025-06-20",
+     "link": "https://www.youtube.com/watch?v=sl7r3wsoVGY&t=4181s"
+    }
+   ]
+  },
+  {
+   "id": "T29",
+   "name": "Getting buy-in across silos is exhausting",
+   "definition": "Aligning executives and peer functions takes endless effort, silos pull in different directions, and PMs dread pushback and hard conversations.",
+   "episodes": 75,
+   "mentions": 135,
+   "mean_intensity": 2.67,
+   "pct_concrete": 0.556,
+   "pct_not_concrete": 0.444,
+   "pct_unsolved": 0.03,
+   "trend": {
+    "2024H2": {
+     "mentions": 63,
+     "episodes": 27,
+     "per_100k_words": 9.39,
+     "per_episode": 1.703,
+     "share_of_episodes": 0.73
+    },
+    "2025H1": {
+     "mentions": 42,
+     "episodes": 23,
+     "per_100k_words": 7.1,
+     "per_episode": 0.913,
+     "share_of_episodes": 0.5
+    },
+    "2025H2": {
+     "mentions": 15,
+     "episodes": 12,
+     "per_100k_words": 4.44,
+     "per_episode": 0.455,
+     "share_of_episodes": 0.364
+    },
+    "2026H1": {
+     "mentions": 10,
+     "episodes": 9,
+     "per_100k_words": 2.84,
+     "per_episode": 0.333,
+     "share_of_episodes": 0.3
+    },
+    "2026H2": {
+     "mentions": 5,
+     "episodes": 4,
+     "per_100k_words": 2.15,
+     "per_episode": 0.25,
+     "share_of_episodes": 0.2
+    }
+   },
+   "early_per_100k": 8.32,
+   "late_per_100k": 2.56,
+   "trend_ratio": 0.35,
+   "trend_arrow": "↓",
+   "rank": 5,
+   "best_quotes": [
+    {
+     "speaker": "Satish Mummareddy",
+     "quote": "I was struggling. I had big ideas, but I was actually like struggling to get a buy-in from leaders or actually like I was getting into unnecessary conflicts with my team members in some ways.",
+     "date": "2025-03-14",
+     "link": "https://www.youtube.com/watch?v=ODpFomsUb_s&t=858s"
+    },
+    {
+     "speaker": "Gautham Krishnan",
+     "quote": "They are considered to be an impediment for growth. Many times I've heard feedback being said that The product team is not cooperating from some of the senior leadership",
+     "date": "2025-01-08",
+     "link": "https://www.youtube.com/watch?v=7NLLUfqv9uA&t=3404s"
+    },
+    {
+     "speaker": "Ed Biden",
+     "quote": "You're going to seem egotistical, like you don't trust anyone else in the organization. You're going to seem obstructive. You're going to seem like you don't understand the bigger picture.",
+     "date": "2024-09-24",
+     "link": "https://www.youtube.com/watch?v=tsHip4IKtoU&t=1861s"
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "name": "Layoffs and shrinking headcount mean nobody is safe",
+   "definition": "Real cuts to PM and tech jobs through layoffs, flattened orgs, collapsing PM-to-engineer ratios and merged roles, and what happens to people who lose their jobs.",
+   "episodes": 52,
+   "mentions": 97,
+   "mean_intensity": 3.84,
+   "pct_concrete": 0.165,
+   "pct_not_concrete": 0.835,
+   "pct_unsolved": 0.237,
+   "trend": {
+    "2024H2": {
+     "mentions": 47,
+     "episodes": 23,
+     "per_100k_words": 7.0,
+     "per_episode": 1.27,
+     "share_of_episodes": 0.622
+    },
+    "2025H1": {
+     "mentions": 35,
+     "episodes": 18,
+     "per_100k_words": 5.92,
+     "per_episode": 0.761,
+     "share_of_episodes": 0.391
+    },
+    "2025H2": {
+     "mentions": 5,
+     "episodes": 4,
+     "per_100k_words": 1.48,
+     "per_episode": 0.152,
+     "share_of_episodes": 0.121
+    },
+    "2026H1": {
+     "mentions": 5,
+     "episodes": 4,
+     "per_100k_words": 1.42,
+     "per_episode": 0.167,
+     "share_of_episodes": 0.133
+    },
+    "2026H2": {
+     "mentions": 5,
+     "episodes": 3,
+     "per_100k_words": 2.15,
+     "per_episode": 0.25,
+     "share_of_episodes": 0.15
+    }
+   },
+   "early_per_100k": 6.49,
+   "late_per_100k": 1.71,
+   "trend_ratio": 0.32,
+   "trend_arrow": "↓↓",
+   "rank": 6,
+   "best_quotes": [
+    {
+     "speaker": "Ramli John",
+     "quote": "my dad was laid off when he was, when I was in high school and he was worked for this company for like 15, 20 years. And it was like the first time I saw him cry.",
+     "date": "2024-12-14",
+     "link": "https://www.youtube.com/watch?v=Bifdm8y2Pww&t=5880s"
+    },
+    {
+     "speaker": "Gabor Meyer",
+     "quote": "they required a full year in order to get some money from the government I got nothing so my Hungarian savings were flying out of the window with the London rent prices",
+     "date": "2026-04-30",
+     "link": "https://www.youtube.com/watch?v=kQelqKkI-EQ&t=7003s"
+    }
+   ]
+  },
+  {
+   "id": "T26",
+   "name": "Handoffs and process make shipping glacially slow",
+   "definition": "Heavy PRDs, approvals, PM-design-engineering handoffs and limited engineering bandwidth make it take months to go from idea to customer signal.",
+   "episodes": 75,
+   "mentions": 143,
+   "mean_intensity": 2.58,
+   "pct_concrete": 0.748,
+   "pct_not_concrete": 0.252,
+   "pct_unsolved": 0.014,
+   "trend": {
+    "2024H2": {
+     "mentions": 36,
+     "episodes": 14,
+     "per_100k_words": 5.36,
+     "per_episode": 0.973,
+     "share_of_episodes": 0.378
+    },
+    "2025H1": {
+     "mentions": 32,
+     "episodes": 21,
+     "per_100k_words": 5.41,
+     "per_episode": 0.696,
+     "share_of_episodes": 0.457
+    },
+    "2025H2": {
+     "mentions": 30,
+     "episodes": 15,
+     "per_100k_words": 8.89,
+     "per_episode": 0.909,
+     "share_of_episodes": 0.455
+    },
+    "2026H1": {
+     "mentions": 30,
+     "episodes": 17,
+     "per_100k_words": 8.51,
+     "per_episode": 1.0,
+     "share_of_episodes": 0.567
+    },
+    "2026H2": {
+     "mentions": 15,
+     "episodes": 8,
+     "per_100k_words": 6.45,
+     "per_episode": 0.75,
+     "share_of_episodes": 0.4
+    }
+   },
+   "early_per_100k": 5.39,
+   "late_per_100k": 7.69,
+   "trend_ratio": 1.39,
+   "trend_arrow": "→",
+   "rank": 7,
+   "best_quotes": [
+    {
+     "speaker": "Itamar Gilad",
+     "quote": "I was writing 50 page 100 page prds product requirement documents and it's yeah exactly i would lock myself in the room and come up with this And then I realized no one is reading this.",
+     "date": "2024-10-01",
+     "link": "https://www.youtube.com/watch?v=FOow1L7jkmA&t=2407s"
+    },
+    {
+     "speaker": "Mahesh Yadav",
+     "quote": "everything which used to take you almost two to three months first to write the PRD to get to mocks, from mocks to a real working prototype, from there to getting customers and seeing the signals, all that is getting squeezed with this Cloud Code.",
+     "date": "2026-04-20",
+     "link": "https://www.youtube.com/watch?v=PL7908aNeSE&t=3831s"
+    }
+   ]
+  },
+  {
+   "id": "T08",
+   "name": "I'm burned out by the hours and grind",
+   "definition": "Unsustainable hours, always-on culture and emotional strain wear people down, whether they are employees, founders or creators.",
+   "episodes": 58,
+   "mentions": 100,
+   "mean_intensity": 2.96,
+   "pct_concrete": 0.24,
+   "pct_not_concrete": 0.76,
+   "pct_unsolved": 0.25,
+   "trend": {
+    "2024H2": {
+     "mentions": 38,
+     "episodes": 21,
+     "per_100k_words": 5.66,
+     "per_episode": 1.027,
+     "share_of_episodes": 0.568
+    },
+    "2025H1": {
+     "mentions": 46,
+     "episodes": 23,
+     "per_100k_words": 7.77,
+     "per_episode": 1.0,
+     "share_of_episodes": 0.5
+    },
+    "2025H2": {
+     "mentions": 14,
+     "episodes": 12,
+     "per_100k_words": 4.15,
+     "per_episode": 0.424,
+     "share_of_episodes": 0.364
+    },
+    "2026H1": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.28,
+     "per_episode": 0.033,
+     "share_of_episodes": 0.033
+    },
+    "2026H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.43,
+     "per_episode": 0.05,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 6.65,
+   "late_per_100k": 0.34,
+   "trend_ratio": 0.12,
+   "trend_arrow": "↓↓",
+   "rank": 8,
+   "best_quotes": [
+    {
+     "speaker": "Brian Balfour",
+     "quote": "I had never experienced true burnout before, but I just remember waking up and feeling like I couldn't function. I couldn't sit in front of the computer or anything.",
+     "date": "2025-02-25",
+     "link": "https://www.youtube.com/watch?v=sWWRBOXo6rA&t=4638s"
+    },
+    {
+     "speaker": "Poorvi Shrivastav",
+     "quote": "I think it mostly resonated till I hit a breaking point. So I had a breaking point in the sense, specifically, I was very exhausted two years ago",
+     "date": "2025-02-08",
+     "link": "https://www.youtube.com/watch?v=DKfrMpvbCp4&t=2095s"
+    },
+    {
+     "speaker": "Satish Mummareddy",
+     "quote": "I've always like worked 60 plus hours. It felt like I was constantly working. There were times where it felt like I was just sleeping, waking up and then going to work.",
+     "date": "2025-03-14",
+     "link": "https://www.youtube.com/watch?v=ODpFomsUb_s&t=2024s"
+    }
+   ]
+  },
+  {
+   "id": "T27",
+   "name": "No real strategy, so we can't say no",
+   "definition": "Companies swap real strategic choices for initiative lists, roadmaps or cascaded OKRs, and teams flooded with requests can't focus or prioritize.",
+   "episodes": 61,
+   "mentions": 162,
+   "mean_intensity": 2.73,
+   "pct_concrete": 0.636,
+   "pct_not_concrete": 0.364,
+   "pct_unsolved": 0.031,
+   "trend": {
+    "2024H2": {
+     "mentions": 81,
+     "episodes": 25,
+     "per_100k_words": 12.07,
+     "per_episode": 2.189,
+     "share_of_episodes": 0.676
+    },
+    "2025H1": {
+     "mentions": 41,
+     "episodes": 16,
+     "per_100k_words": 6.93,
+     "per_episode": 0.891,
+     "share_of_episodes": 0.348
+    },
+    "2025H2": {
+     "mentions": 17,
+     "episodes": 10,
+     "per_100k_words": 5.03,
+     "per_episode": 0.515,
+     "share_of_episodes": 0.303
+    },
+    "2026H1": {
+     "mentions": 3,
+     "episodes": 3,
+     "per_100k_words": 0.85,
+     "per_episode": 0.1,
+     "share_of_episodes": 0.1
+    },
+    "2026H2": {
+     "mentions": 20,
+     "episodes": 7,
+     "per_100k_words": 8.6,
+     "per_episode": 1.0,
+     "share_of_episodes": 0.35
+    }
+   },
+   "early_per_100k": 9.66,
+   "late_per_100k": 3.93,
+   "trend_ratio": 0.44,
+   "trend_arrow": "↓",
+   "rank": 9,
+   "best_quotes": [
+    {
+     "speaker": "Roger Martin",
+     "quote": "We had 37 initiatives all mapped out on some big Gantt chart. And look at that. Ta-da! We did them all. But we didn't sell anything.",
+     "date": "2025-05-19",
+     "link": "https://www.youtube.com/watch?v=BD_4nsx5fTg&t=2157s"
+    },
+    {
+     "speaker": "Melissa Perri",
+     "quote": "there's no strategy from the leadership team, but they're mad at everybody for not performing, but you didn't give them any guidance.",
+     "date": "2024-12-03",
+     "link": "https://www.youtube.com/watch?v=Zn8oryvqsTo&t=618s"
+    },
+    {
+     "speaker": "Matt LeMay",
+     "quote": "most teams have too many goals, and they're the wrong goals.",
+     "date": "2025-04-29",
+     "link": "https://www.youtube.com/watch?v=OviaaAZ7fMM&t=1947s"
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "name": "I'll fall behind if I don't master AI",
+   "definition": "Career anxiety that people who don't build AI skills quickly will be outcompeted, screened out, judged poorly or left irrelevant.",
+   "episodes": 51,
+   "mentions": 80,
+   "mean_intensity": 3.2,
+   "pct_concrete": 0.4,
+   "pct_not_concrete": 0.6,
+   "pct_unsolved": 0.025,
+   "trend": {
+    "2024H2": {
+     "mentions": 6,
+     "episodes": 6,
+     "per_100k_words": 0.89,
+     "per_episode": 0.162,
+     "share_of_episodes": 0.162
+    },
+    "2025H1": {
+     "mentions": 19,
+     "episodes": 11,
+     "per_100k_words": 3.21,
+     "per_episode": 0.413,
+     "share_of_episodes": 0.239
+    },
+    "2025H2": {
+     "mentions": 27,
+     "episodes": 15,
+     "per_100k_words": 8.0,
+     "per_episode": 0.818,
+     "share_of_episodes": 0.455
+    },
+    "2026H1": {
+     "mentions": 16,
+     "episodes": 12,
+     "per_100k_words": 4.54,
+     "per_episode": 0.533,
+     "share_of_episodes": 0.4
+    },
+    "2026H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 5.16,
+     "per_episode": 0.6,
+     "share_of_episodes": 0.35
+    }
+   },
+   "early_per_100k": 1.98,
+   "late_per_100k": 4.78,
+   "trend_ratio": 2.13,
+   "trend_arrow": "↑",
+   "rank": 10,
+   "best_quotes": [
+    {
+     "speaker": "Claire Vo",
+     "quote": "if you don't learn that, no one is going to hire you in a couple of years because you will be lacking skills that are going to become pretty commonplace.",
+     "date": "2025-03-04",
+     "link": "https://www.youtube.com/watch?v=EZQUrQzd280&t=2745s"
+    },
+    {
+     "speaker": "Andre Albuquerque",
+     "quote": "And you're not really building stuff Honestly, you're being left behind",
+     "date": "2026-05-18",
+     "link": "https://www.youtube.com/watch?v=bYiXxeinhbg&t=159s"
+    },
+    {
+     "speaker": "Jack Hirsch",
+     "quote": "If you're not spending your nights and weekends playing with various AI tools, um, you are going to get left behind.",
+     "date": "2025-09-22",
+     "link": "https://www.youtube.com/watch?v=4dWbwGCPjUY&t=3805s"
+    }
+   ]
+  },
+  {
+   "id": "T21",
+   "name": "My company can't adopt AI or show ROI",
+   "definition": "Organizations block, under-tool, half-heartedly adopt or hype AI, and those that adopt it struggle to show real business results.",
+   "episodes": 58,
+   "mentions": 117,
+   "mean_intensity": 2.79,
+   "pct_concrete": 0.444,
+   "pct_not_concrete": 0.556,
+   "pct_unsolved": 0.085,
+   "trend": {
+    "2024H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 1.79,
+     "per_episode": 0.324,
+     "share_of_episodes": 0.189
+    },
+    "2025H1": {
+     "mentions": 20,
+     "episodes": 11,
+     "per_100k_words": 3.38,
+     "per_episode": 0.435,
+     "share_of_episodes": 0.239
+    },
+    "2025H2": {
+     "mentions": 22,
+     "episodes": 13,
+     "per_100k_words": 6.52,
+     "per_episode": 0.667,
+     "share_of_episodes": 0.394
+    },
+    "2026H1": {
+     "mentions": 35,
+     "episodes": 15,
+     "per_100k_words": 9.93,
+     "per_episode": 1.167,
+     "share_of_episodes": 0.5
+    },
+    "2026H2": {
+     "mentions": 28,
+     "episodes": 12,
+     "per_100k_words": 12.04,
+     "per_episode": 1.4,
+     "share_of_episodes": 0.6
+    }
+   },
+   "early_per_100k": 2.53,
+   "late_per_100k": 10.76,
+   "trend_ratio": 3.71,
+   "trend_arrow": "↑↑",
+   "rank": 11,
+   "best_quotes": [
+    {
+     "speaker": "Mahesh Yadav",
+     "quote": "we build like some 2000 or some agents, but reuse it on those agents is basically less than 1%.",
+     "date": "2026-11-24",
+     "link": "https://www.youtube.com/watch?v=MnGPn36NgK8&t=1237s"
+    },
+    {
+     "speaker": "Christian Idiodi",
+     "quote": "They are absolutely pissed off about all of their investments in technology, their investments in all these product things not yielding results.",
+     "date": "2024-09-28",
+     "link": "https://www.youtube.com/watch?v=P-GMqgU4L8k&t=704s"
+    },
+    {
+     "speaker": "Jiaona Zhang",
+     "quote": "you got these people who are these 1% AI users. they're tinkering with their workflows they're highly AI pilled and then you have the you know 90 to 99 percent of the rest of the organization who isn't sure what to use when",
+     "date": "2026-06-24",
+     "link": "https://www.youtube.com/watch?v=qsDX0PMKcaE&t=302s"
+    }
+   ]
+  },
+  {
+   "id": "T16",
+   "name": "AI prototypes and agents break before production",
+   "definition": "Vibe-coded apps and agents that work in demos fall apart when changed or scaled, can't be verified, and aren't ready for real customers or existing products.",
+   "episodes": 60,
+   "mentions": 128,
+   "mean_intensity": 2.64,
+   "pct_concrete": 0.641,
+   "pct_not_concrete": 0.359,
+   "pct_unsolved": 0.07,
+   "trend": {
+    "2024H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.15,
+     "per_episode": 0.027,
+     "share_of_episodes": 0.027
+    },
+    "2025H1": {
+     "mentions": 27,
+     "episodes": 13,
+     "per_100k_words": 4.56,
+     "per_episode": 0.587,
+     "share_of_episodes": 0.283
+    },
+    "2025H2": {
+     "mentions": 24,
+     "episodes": 12,
+     "per_100k_words": 7.11,
+     "per_episode": 0.727,
+     "share_of_episodes": 0.364
+    },
+    "2026H1": {
+     "mentions": 48,
+     "episodes": 21,
+     "per_100k_words": 13.61,
+     "per_episode": 1.6,
+     "share_of_episodes": 0.7
+    },
+    "2026H2": {
+     "mentions": 28,
+     "episodes": 13,
+     "per_100k_words": 12.04,
+     "per_episode": 1.4,
+     "share_of_episodes": 0.65
+    }
+   },
+   "early_per_100k": 2.22,
+   "late_per_100k": 12.99,
+   "trend_ratio": 4.96,
+   "trend_arrow": "↑↑",
+   "rank": 12,
+   "best_quotes": [
+    {
+     "speaker": "Mahesh Yadav",
+     "quote": "But then if you want to iterate, put things in production, if you want three people to contribute to your code, if you want to have a test set or want to put a container around it and put it into production and it doesn't support that.",
+     "date": "2026-04-20",
+     "link": "https://www.youtube.com/watch?v=PL7908aNeSE&t=1805s"
+    },
+    {
+     "speaker": "Ankit Shukla",
+     "quote": "The one major challenge is that prototypes fail to scale. And this has been verified in a lot of research.",
+     "date": "2026-02-19",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=634s"
+    },
+    {
+     "speaker": "Tyler Folkman",
+     "quote": "if you don't have AI working on the quality side, you're going to move faster and your customers will feel like you've gotten worse at building things, even if you didn't.",
+     "date": "2026-09-04",
+     "link": "https://www.youtube.com/watch?v=XsnSvFo4MHQ&t=2964s"
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "name": "My role is blurring and nobody knows who owns what",
+   "definition": "Lines between PM, design and engineering are dissolving and titles like AI PM are vague, so people don't know what their job is, which skills count, or who owns which work.",
+   "episodes": 57,
+   "mentions": 83,
+   "mean_intensity": 2.75,
+   "pct_concrete": 0.241,
+   "pct_not_concrete": 0.759,
+   "pct_unsolved": 0.024,
+   "trend": {
+    "2024H2": {
+     "mentions": 20,
+     "episodes": 14,
+     "per_100k_words": 2.98,
+     "per_episode": 0.541,
+     "share_of_episodes": 0.378
+    },
+    "2025H1": {
+     "mentions": 23,
+     "episodes": 14,
+     "per_100k_words": 3.89,
+     "per_episode": 0.5,
+     "share_of_episodes": 0.304
+    },
+    "2025H2": {
+     "mentions": 10,
+     "episodes": 7,
+     "per_100k_words": 2.96,
+     "per_episode": 0.303,
+     "share_of_episodes": 0.212
+    },
+    "2026H1": {
+     "mentions": 21,
+     "episodes": 13,
+     "per_100k_words": 5.96,
+     "per_episode": 0.7,
+     "share_of_episodes": 0.433
+    },
+    "2026H2": {
+     "mentions": 9,
+     "episodes": 9,
+     "per_100k_words": 3.87,
+     "per_episode": 0.45,
+     "share_of_episodes": 0.45
+    }
+   },
+   "early_per_100k": 3.41,
+   "late_per_100k": 5.13,
+   "trend_ratio": 1.44,
+   "trend_arrow": "↑",
+   "rank": 13,
+   "best_quotes": [
+    {
+     "speaker": "Pawel Huryn",
+     "quote": "many of the things that required a separate role like maybe prototyping, maybe testing writing release notes even this designing an interface based on the design system this is all being automated",
+     "date": "2026-05-14",
+     "link": "https://www.youtube.com/watch?v=bITUsUsrxjM&t=201s"
+    },
+    {
+     "speaker": "Todd Olson",
+     "quote": "This is an area where I'm actually seeing tension amongst teams. I'm having engineers. Some engineering managers are like, no. This is my world. I don't want some PM sitting next to me shadowing it.",
+     "date": "2025-12-03",
+     "link": "https://www.youtube.com/watch?v=C9hL_4Hrr8E&t=1484s"
+    },
+    {
+     "speaker": "Hannah Stulberg",
+     "quote": "engineers are building products and maybe even like deploying them Without a PM, designers are prototyping and building product. And everyone on the team is starting to make product decisions.",
+     "date": "2026-04-07",
+     "link": "https://www.youtube.com/watch?v=0UArKLQ6bXA&t=139s"
+    }
+   ]
+  },
+  {
+   "id": "T31",
+   "name": "Our culture punishes risk and runs on politics",
+   "definition": "Risk-averse leaders, unsafe cultures, politics and stalled transformations smother good product work and new ideas.",
+   "episodes": 55,
+   "mentions": 137,
+   "mean_intensity": 2.85,
+   "pct_concrete": 0.328,
+   "pct_not_concrete": 0.672,
+   "pct_unsolved": 0.102,
+   "trend": {
+    "2024H2": {
+     "mentions": 81,
+     "episodes": 27,
+     "per_100k_words": 12.07,
+     "per_episode": 2.189,
+     "share_of_episodes": 0.73
+    },
+    "2025H1": {
+     "mentions": 29,
+     "episodes": 12,
+     "per_100k_words": 4.9,
+     "per_episode": 0.63,
+     "share_of_episodes": 0.261
+    },
+    "2025H2": {
+     "mentions": 11,
+     "episodes": 8,
+     "per_100k_words": 3.26,
+     "per_episode": 0.333,
+     "share_of_episodes": 0.242
+    },
+    "2026H1": {
+     "mentions": 4,
+     "episodes": 4,
+     "per_100k_words": 1.13,
+     "per_episode": 0.133,
+     "share_of_episodes": 0.133
+    },
+    "2026H2": {
+     "mentions": 12,
+     "episodes": 4,
+     "per_100k_words": 5.16,
+     "per_episode": 0.6,
+     "share_of_episodes": 0.2
+    }
+   },
+   "early_per_100k": 8.71,
+   "late_per_100k": 2.73,
+   "trend_ratio": 0.35,
+   "trend_arrow": "↓",
+   "rank": 14,
+   "best_quotes": [
+    {
+     "speaker": "Chloe Shih",
+     "quote": "The most amount of politics I've ever been in my life or ever seen in my life.",
+     "date": "2025-01-21",
+     "link": "https://www.youtube.com/watch?v=czKGkwUUXw8&t=3452s"
+    },
+    {
+     "speaker": "Julie Zhuo",
+     "quote": "it's natural for for leaders to sometimes take it out on the messenger it's like why did you tell me this you know go and fix it blah blah blah right",
+     "date": "2025-09-01",
+     "link": "https://www.youtube.com/watch?v=1UAwtKjgO9Y&t=2070s"
+    },
+    {
+     "speaker": "Daniel McKinnon",
+     "quote": "And Mark just said, you guys all suck. You need to go find new jobs. So basically, the whole Lama 4 team is gone",
+     "date": "2026-07-28",
+     "link": "https://www.youtube.com/watch?v=ztN6bE_FuQQ&t=3080s"
+    }
+   ]
+  },
+  {
+   "id": "T09",
+   "name": "My applications and resume get ignored",
+   "definition": "Job seekers send applications and outreach that get no response, because of flooded applicant pools, ATS filters, generic resumes and ignored networking.",
+   "episodes": 50,
+   "mentions": 147,
+   "mean_intensity": 2.93,
+   "pct_concrete": 0.776,
+   "pct_not_concrete": 0.224,
+   "pct_unsolved": 0.027,
+   "trend": {
+    "2024H2": {
+     "mentions": 60,
+     "episodes": 20,
+     "per_100k_words": 8.94,
+     "per_episode": 1.622,
+     "share_of_episodes": 0.541
+    },
+    "2025H1": {
+     "mentions": 61,
+     "episodes": 21,
+     "per_100k_words": 10.31,
+     "per_episode": 1.326,
+     "share_of_episodes": 0.457
+    },
+    "2025H2": {
+     "mentions": 18,
+     "episodes": 4,
+     "per_100k_words": 5.33,
+     "per_episode": 0.545,
+     "share_of_episodes": 0.121
+    },
+    "2026H1": {
+     "mentions": 5,
+     "episodes": 4,
+     "per_100k_words": 1.42,
+     "per_episode": 0.167,
+     "share_of_episodes": 0.133
+    },
+    "2026H2": {
+     "mentions": 3,
+     "episodes": 1,
+     "per_100k_words": 1.29,
+     "per_episode": 0.15,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 9.58,
+   "late_per_100k": 1.37,
+   "trend_ratio": 0.19,
+   "trend_arrow": "↓↓",
+   "rank": 15,
+   "best_quotes": [
+    {
+     "speaker": "Scott Jones",
+     "quote": "It was like I put 100 applications in the machine and maybe I get one.",
+     "date": "2024-10-29",
+     "link": "https://www.youtube.com/watch?v=fQiW3C_az0c&t=5001s"
+    },
+    {
+     "speaker": "Gayle Laakmann McDowell",
+     "quote": "It's hard and it's time consuming and it's a bit soul crushing because you're doing so much of this and it doesn't, so many of it will not, so much of it will not pan out",
+     "date": "2025-03-11",
+     "link": "https://www.youtube.com/watch?v=kmvrlSghI8w&t=3628s"
+    },
+    {
+     "speaker": "Phyl Terry",
+     "quote": "when you are in the job search, you feel anxious, nervous, and insecure. And everyone feels this way.",
+     "date": "2025-05-06",
+     "link": "https://www.youtube.com/watch?v=fnBX7uc14tw&t=194s"
+    }
+   ]
+  },
+  {
+   "id": "T17",
+   "name": "AI agents could leak data or wreck things",
+   "definition": "Agents, vibe-coded apps and AI tools create security, privacy, compliance and brand risks that people can't fully control.",
+   "episodes": 48,
+   "mentions": 90,
+   "mean_intensity": 2.99,
+   "pct_concrete": 0.444,
+   "pct_not_concrete": 0.556,
+   "pct_unsolved": 0.089,
+   "trend": {
+    "2024H2": {
+     "mentions": 5,
+     "episodes": 5,
+     "per_100k_words": 0.75,
+     "per_episode": 0.135,
+     "share_of_episodes": 0.135
+    },
+    "2025H1": {
+     "mentions": 7,
+     "episodes": 6,
+     "per_100k_words": 1.18,
+     "per_episode": 0.152,
+     "share_of_episodes": 0.13
+    },
+    "2025H2": {
+     "mentions": 42,
+     "episodes": 14,
+     "per_100k_words": 12.44,
+     "per_episode": 1.273,
+     "share_of_episodes": 0.424
+    },
+    "2026H1": {
+     "mentions": 23,
+     "episodes": 14,
+     "per_100k_words": 6.52,
+     "per_episode": 0.767,
+     "share_of_episodes": 0.467
+    },
+    "2026H2": {
+     "mentions": 13,
+     "episodes": 9,
+     "per_100k_words": 5.59,
+     "per_episode": 0.65,
+     "share_of_episodes": 0.45
+    }
+   },
+   "early_per_100k": 0.95,
+   "late_per_100k": 6.15,
+   "trend_ratio": 4.59,
+   "trend_arrow": "↑↑",
+   "rank": 16,
+   "best_quotes": [
+    {
+     "speaker": "Jack Hirsch",
+     "quote": "we're taking these AI agents, we're bringing them into our corporate boundaries, we're giving them unfettered access to our customer data, our user data, and frankly, with little control, little visibility, little oversight, little security.",
+     "date": "2025-09-22",
+     "link": "https://www.youtube.com/watch?v=4dWbwGCPjUY&t=437s"
+    },
+    {
+     "speaker": "Andy Carroll",
+     "quote": "very well-documented information examples of people diving in and then just building something with AI and putting it live and then having massive security problems and various other things later.",
+     "date": "2025-05-16",
+     "link": "https://www.youtube.com/watch?v=oLmHdymHHg0&t=1281s"
+    }
+   ]
+  },
+  {
+   "id": "T20",
+   "name": "Too many AI tools and changes to keep up",
+   "definition": "New models, tools, features and news arrive faster than anyone can learn them, which makes choosing, learning and staying current overwhelming day to day.",
+   "episodes": 56,
+   "mentions": 85,
+   "mean_intensity": 2.48,
+   "pct_concrete": 0.541,
+   "pct_not_concrete": 0.459,
+   "pct_unsolved": 0.047,
+   "trend": {
+    "2024H2": {
+     "mentions": 5,
+     "episodes": 5,
+     "per_100k_words": 0.75,
+     "per_episode": 0.135,
+     "share_of_episodes": 0.135
+    },
+    "2025H1": {
+     "mentions": 14,
+     "episodes": 11,
+     "per_100k_words": 2.37,
+     "per_episode": 0.304,
+     "share_of_episodes": 0.239
+    },
+    "2025H2": {
+     "mentions": 16,
+     "episodes": 15,
+     "per_100k_words": 4.74,
+     "per_episode": 0.485,
+     "share_of_episodes": 0.455
+    },
+    "2026H1": {
+     "mentions": 31,
+     "episodes": 14,
+     "per_100k_words": 8.79,
+     "per_episode": 1.033,
+     "share_of_episodes": 0.467
+    },
+    "2026H2": {
+     "mentions": 19,
+     "episodes": 11,
+     "per_100k_words": 8.17,
+     "per_episode": 0.95,
+     "share_of_episodes": 0.55
+    }
+   },
+   "early_per_100k": 1.5,
+   "late_per_100k": 8.54,
+   "trend_ratio": 4.51,
+   "trend_arrow": "↑↑",
+   "rank": 17,
+   "best_quotes": [
+    {
+     "speaker": "Linda Tong",
+     "quote": "you could spend your entire day trying to stay relevant and then the very next morning you're irrelevant again.",
+     "date": "2026-11-10",
+     "link": "https://www.youtube.com/watch?v=vPBUYcJIk1c&t=3601s"
+    },
+    {
+     "speaker": "Sergio Peireira",
+     "quote": "that really pushes me to learn all these tools to be on top of the wave, which is a really tough job to do. I must be honest, it's so much change every week.",
+     "date": "2025-01-28",
+     "link": "https://www.youtube.com/watch?v=oJLcUx2Vd8U&t=7234s"
+    },
+    {
+     "speaker": "Hannah Stulberg",
+     "quote": "getting started in these areas can be like, it can feel very overwhelming and you can feel like, wow, I'm so behind and like, I don't know anything",
+     "date": "2026-04-07",
+     "link": "https://www.youtube.com/watch?v=0UArKLQ6bXA&t=3618s"
+    }
+   ]
+  },
+  {
+   "id": "T24",
+   "name": "Customer research is biased, slow or blocked",
+   "definition": "Teams are cut off from customers, run interviews that produce misleading insight, or can't synthesize feedback scattered across tools and people.",
+   "episodes": 52,
+   "mentions": 95,
+   "mean_intensity": 2.57,
+   "pct_concrete": 0.768,
+   "pct_not_concrete": 0.232,
+   "pct_unsolved": 0.011,
+   "trend": {
+    "2024H2": {
+     "mentions": 24,
+     "episodes": 13,
+     "per_100k_words": 3.58,
+     "per_episode": 0.649,
+     "share_of_episodes": 0.351
+    },
+    "2025H1": {
+     "mentions": 22,
+     "episodes": 10,
+     "per_100k_words": 3.72,
+     "per_episode": 0.478,
+     "share_of_episodes": 0.217
+    },
+    "2025H2": {
+     "mentions": 22,
+     "episodes": 11,
+     "per_100k_words": 6.52,
+     "per_episode": 0.667,
+     "share_of_episodes": 0.333
+    },
+    "2026H1": {
+     "mentions": 12,
+     "episodes": 10,
+     "per_100k_words": 3.4,
+     "per_episode": 0.4,
+     "share_of_episodes": 0.333
+    },
+    "2026H2": {
+     "mentions": 15,
+     "episodes": 8,
+     "per_100k_words": 6.45,
+     "per_episode": 0.75,
+     "share_of_episodes": 0.4
+    }
+   },
+   "early_per_100k": 3.64,
+   "late_per_100k": 4.61,
+   "trend_ratio": 1.23,
+   "trend_arrow": "→",
+   "rank": 18,
+   "best_quotes": [
+    {
+     "speaker": "Tanguy Crusson",
+     "quote": "You're leading all these conversations. You're pushing users in directions that they would not have taken on their own. So you're not really learning anything.",
+     "date": "2025-07-08",
+     "link": "https://www.youtube.com/watch?v=6oottgko7pQ&t=1532s"
+    },
+    {
+     "speaker": "Shravan Tickoo",
+     "quote": "Most of the times, the user interviews that you keep doing are generally a reflection of your own bias that you want somebody to do that, right?",
+     "date": "2024-10-26",
+     "link": "https://www.youtube.com/watch?v=dOrrxtVsbyQ&t=7022s"
+    },
+    {
+     "speaker": "Dan Olsen",
+     "quote": "We've got pages and pages of notes. We've got tons and tons of videos of these sessions. How do we turn the corner? How do we synthesize it and make it actionable?",
+     "date": "2025-06-20",
+     "link": "https://www.youtube.com/watch?v=sl7r3wsoVGY&t=4093s"
+    }
+   ]
+  },
+  {
+   "id": "T25",
+   "name": "Our metrics and experiments mislead us",
+   "definition": "Teams track the wrong metrics, game them, or run experiments whose results are inconclusive or don't hold up, so decisions rest on false signals.",
+   "episodes": 48,
+   "mentions": 109,
+   "mean_intensity": 2.7,
+   "pct_concrete": 0.661,
+   "pct_not_concrete": 0.339,
+   "pct_unsolved": 0.064,
+   "trend": {
+    "2024H2": {
+     "mentions": 50,
+     "episodes": 19,
+     "per_100k_words": 7.45,
+     "per_episode": 1.351,
+     "share_of_episodes": 0.514
+    },
+    "2025H1": {
+     "mentions": 29,
+     "episodes": 13,
+     "per_100k_words": 4.9,
+     "per_episode": 0.63,
+     "share_of_episodes": 0.283
+    },
+    "2025H2": {
+     "mentions": 18,
+     "episodes": 9,
+     "per_100k_words": 5.33,
+     "per_episode": 0.545,
+     "share_of_episodes": 0.273
+    },
+    "2026H1": {
+     "mentions": 2,
+     "episodes": 2,
+     "per_100k_words": 0.57,
+     "per_episode": 0.067,
+     "share_of_episodes": 0.067
+    },
+    "2026H2": {
+     "mentions": 10,
+     "episodes": 5,
+     "per_100k_words": 4.3,
+     "per_episode": 0.5,
+     "share_of_episodes": 0.25
+    }
+   },
+   "early_per_100k": 6.26,
+   "late_per_100k": 2.05,
+   "trend_ratio": 0.38,
+   "trend_arrow": "↓",
+   "rank": 19,
+   "best_quotes": [
+    {
+     "speaker": "Sergio Peireira",
+     "quote": "Concluding in a retro that we were winning and coming out of it and realizing we were losing.",
+     "date": "2025-01-28",
+     "link": "https://www.youtube.com/watch?v=oJLcUx2Vd8U&t=5125s"
+    },
+    {
+     "speaker": "Vineeth Madhusudanan",
+     "quote": "there's roughly about a third of the features that you ship on your roadmap that are actually just bad for your user. Like if you knew the impact, you would unship them and turn them off.",
+     "date": "2024-11-13",
+     "link": "https://www.youtube.com/watch?v=vZDTWn--zrc&t=4376s"
+    },
+    {
+     "speaker": "Ravi Mehta",
+     "quote": "often I've seen teams look at an A-B test that was up and say, I don't really understand it, but it's up, so we're just going to launch it. And I think that that's a recipe for disaster.",
+     "date": "2024-09-06",
+     "link": "https://www.youtube.com/watch?v=YcnQ4IgdfP8&t=3980s"
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "name": "My career is stuck and I can't move up",
+   "definition": "PMs and leaders plateau with no clear path to promotion or the next level, because of vague expectations, low visibility, skill gaps or politics.",
+   "episodes": 44,
+   "mentions": 117,
+   "mean_intensity": 2.86,
+   "pct_concrete": 0.47,
+   "pct_not_concrete": 0.53,
+   "pct_unsolved": 0.051,
+   "trend": {
+    "2024H2": {
+     "mentions": 29,
+     "episodes": 14,
+     "per_100k_words": 4.32,
+     "per_episode": 0.784,
+     "share_of_episodes": 0.378
+    },
+    "2025H1": {
+     "mentions": 73,
+     "episodes": 20,
+     "per_100k_words": 12.34,
+     "per_episode": 1.587,
+     "share_of_episodes": 0.435
+    },
+    "2025H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 3.55,
+     "per_episode": 0.364,
+     "share_of_episodes": 0.212
+    },
+    "2026H1": {
+     "mentions": 2,
+     "episodes": 2,
+     "per_100k_words": 0.57,
+     "per_episode": 0.067,
+     "share_of_episodes": 0.067
+    },
+    "2026H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.43,
+     "per_episode": 0.05,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 8.08,
+   "late_per_100k": 0.51,
+   "trend_ratio": 0.12,
+   "trend_arrow": "↓↓",
+   "rank": 20,
+   "best_quotes": [
+    {
+     "speaker": "Satish Mummareddy",
+     "quote": "if you don't close those skill gaps, people actually fall into these chasms and then they keep banging their head against the wall and they get demoralized and they have downward spiral.",
+     "date": "2025-03-14",
+     "link": "https://www.youtube.com/watch?v=ODpFomsUb_s&t=2657s"
+    },
+    {
+     "speaker": "Chloe Shih",
+     "quote": "it always felt like we were competing with the PMs on the team for relevancy.",
+     "date": "2025-01-21",
+     "link": "https://www.youtube.com/watch?v=czKGkwUUXw8&t=2697s"
+    },
+    {
+     "speaker": "Shobhit Chugh",
+     "quote": "most of the decisions around your career happen with you not in the room, right? Like who's going to get the promotion? Who's going to get the awesome project to work on that everybody wants to work on?",
+     "date": "2024-10-23",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=682s"
+    }
+   ]
+  },
+  {
+   "id": "T35",
+   "name": "Rivals and AI giants can copy or crush us",
+   "definition": "Products struggle to differentiate in saturated markets, and AI labs, incumbents and AI-native rivals can clone, commoditize or outrun them.",
+   "episodes": 43,
+   "mentions": 84,
+   "mean_intensity": 2.92,
+   "pct_concrete": 0.31,
+   "pct_not_concrete": 0.69,
+   "pct_unsolved": 0.119,
+   "trend": {
+    "2024H2": {
+     "mentions": 18,
+     "episodes": 11,
+     "per_100k_words": 2.68,
+     "per_episode": 0.486,
+     "share_of_episodes": 0.297
+    },
+    "2025H1": {
+     "mentions": 23,
+     "episodes": 10,
+     "per_100k_words": 3.89,
+     "per_episode": 0.5,
+     "share_of_episodes": 0.217
+    },
+    "2025H2": {
+     "mentions": 19,
+     "episodes": 10,
+     "per_100k_words": 5.63,
+     "per_episode": 0.576,
+     "share_of_episodes": 0.303
+    },
+    "2026H1": {
+     "mentions": 8,
+     "episodes": 6,
+     "per_100k_words": 2.27,
+     "per_episode": 0.267,
+     "share_of_episodes": 0.2
+    },
+    "2026H2": {
+     "mentions": 16,
+     "episodes": 6,
+     "per_100k_words": 6.88,
+     "per_episode": 0.8,
+     "share_of_episodes": 0.3
+    }
+   },
+   "early_per_100k": 3.25,
+   "late_per_100k": 4.1,
+   "trend_ratio": 1.23,
+   "trend_arrow": "→",
+   "rank": 21,
+   "best_quotes": [
+    {
+     "speaker": "Mahesh Yadav",
+     "quote": "Then they say, ha ha ha, here is Claude plugin in Word. I can also do it in Word. So what is your value proposition?",
+     "date": "2026-11-24",
+     "link": "https://www.youtube.com/watch?v=MnGPn36NgK8&t=859s"
+    },
+    {
+     "speaker": "Jiaona Zhang",
+     "quote": "you can't keep doing the same thing if everyone else including all your competitors are moving at 10 times the speed",
+     "date": "2026-06-24",
+     "link": "https://www.youtube.com/watch?v=qsDX0PMKcaE&t=2734s"
+    },
+    {
+     "speaker": "Tim Herbig",
+     "quote": "Everyone has access to the same frontier models or open source models. You can't compete on that technology alone.",
+     "date": "2026-10-14",
+     "link": "https://www.youtube.com/watch?v=u2NFqrbvAeY&t=798s"
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "name": "Can't break into PM or AI PM without experience",
+   "definition": "A catch-22 for aspiring PMs, career switchers and would-be AI PMs: the roles demand experience, pedigree or a portfolio they can't get without the job.",
+   "episodes": 43,
+   "mentions": 95,
+   "mean_intensity": 2.91,
+   "pct_concrete": 0.568,
+   "pct_not_concrete": 0.432,
+   "pct_unsolved": 0.011,
+   "trend": {
+    "2024H2": {
+     "mentions": 21,
+     "episodes": 13,
+     "per_100k_words": 3.13,
+     "per_episode": 0.568,
+     "share_of_episodes": 0.351
+    },
+    "2025H1": {
+     "mentions": 35,
+     "episodes": 11,
+     "per_100k_words": 5.92,
+     "per_episode": 0.761,
+     "share_of_episodes": 0.239
+    },
+    "2025H2": {
+     "mentions": 23,
+     "episodes": 9,
+     "per_100k_words": 6.81,
+     "per_episode": 0.697,
+     "share_of_episodes": 0.273
+    },
+    "2026H1": {
+     "mentions": 11,
+     "episodes": 7,
+     "per_100k_words": 3.12,
+     "per_episode": 0.367,
+     "share_of_episodes": 0.233
+    },
+    "2026H2": {
+     "mentions": 5,
+     "episodes": 3,
+     "per_100k_words": 2.15,
+     "per_episode": 0.25,
+     "share_of_episodes": 0.15
+    }
+   },
+   "early_per_100k": 4.43,
+   "late_per_100k": 2.73,
+   "trend_ratio": 0.66,
+   "trend_arrow": "↓",
+   "rank": 22,
+   "best_quotes": [
+    {
+     "speaker": "Mona Gandhi",
+     "quote": "it becomes a chicken and egg problem. How do you become a PM if you don't have PM on your resume, right?",
+     "date": "2025-01-04",
+     "link": "https://www.youtube.com/watch?v=PL3tluMY6Oo&t=4586s"
+    },
+    {
+     "speaker": "Chloe Shih",
+     "quote": "it was grueling because the interview process is so non-intuitive for me. It's like, dude, this is like a whole new skill set. No one ever told me this.",
+     "date": "2025-01-21",
+     "link": "https://www.youtube.com/watch?v=czKGkwUUXw8&t=3553s"
+    },
+    {
+     "speaker": "Jaclyn Konzelmann",
+     "quote": "I've heard feedback that not a lot of companies are building AI native products. People don't have experience doing that right now. How can they ever get into it?",
+     "date": "2025-10-22",
+     "link": "https://www.youtube.com/watch?v=rcz39Y0qFxw&t=1470s"
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "name": "I feel like a fraud or a failure",
+   "definition": "Impostor feelings, self-doubt and loneliness about your own ability, often fed by best-practice dogma and idealized big-tech standards.",
+   "episodes": 46,
+   "mentions": 76,
+   "mean_intensity": 2.63,
+   "pct_concrete": 0.289,
+   "pct_not_concrete": 0.711,
+   "pct_unsolved": 0.092,
+   "trend": {
+    "2024H2": {
+     "mentions": 26,
+     "episodes": 14,
+     "per_100k_words": 3.87,
+     "per_episode": 0.703,
+     "share_of_episodes": 0.378
+    },
+    "2025H1": {
+     "mentions": 36,
+     "episodes": 20,
+     "per_100k_words": 6.08,
+     "per_episode": 0.783,
+     "share_of_episodes": 0.435
+    },
+    "2025H2": {
+     "mentions": 10,
+     "episodes": 9,
+     "per_100k_words": 2.96,
+     "per_episode": 0.303,
+     "share_of_episodes": 0.273
+    },
+    "2026H1": {
+     "mentions": 4,
+     "episodes": 3,
+     "per_100k_words": 1.13,
+     "per_episode": 0.133,
+     "share_of_episodes": 0.1
+    },
+    "2026H2": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    }
+   },
+   "early_per_100k": 4.91,
+   "late_per_100k": 0.68,
+   "trend_ratio": 0.22,
+   "trend_arrow": "↓↓",
+   "rank": 23,
+   "best_quotes": [
+    {
+     "speaker": "Brett Williams",
+     "quote": "Even now, having done $2 million last year, I still have those voices in the back of my head that said, this thing could die tomorrow.",
+     "date": "2025-06-07",
+     "link": "https://www.youtube.com/watch?v=2oKBJKFZKlE&t=419s"
+    },
+    {
+     "speaker": "Spenser Skates",
+     "quote": "all of a sudden it caused me an existential crisis of of what my role was.",
+     "date": "2025-04-18",
+     "link": "https://www.youtube.com/watch?v=SonOYmc0BVQ&t=1352s"
+    },
+    {
+     "speaker": "Abhi Muchhal",
+     "quote": "I was never a great engineer myself. I studied computer science at Michigan, but haven't really been coding since then. And I always felt intimidated, especially with the caliber of engineers that are here",
+     "date": "2026-06-03",
+     "link": "https://www.youtube.com/watch?v=j1IOG8WoW1A&t=280s"
+    }
+   ]
+  },
+  {
+   "id": "T32",
+   "name": "Users sign up but don't activate or stay",
+   "definition": "Users drop off at signup, onboarding or trial before they see value, or churn soon after.",
+   "episodes": 43,
+   "mentions": 112,
+   "mean_intensity": 2.71,
+   "pct_concrete": 0.536,
+   "pct_not_concrete": 0.464,
+   "pct_unsolved": 0.036,
+   "trend": {
+    "2024H2": {
+     "mentions": 56,
+     "episodes": 17,
+     "per_100k_words": 8.34,
+     "per_episode": 1.514,
+     "share_of_episodes": 0.459
+    },
+    "2025H1": {
+     "mentions": 30,
+     "episodes": 11,
+     "per_100k_words": 5.07,
+     "per_episode": 0.652,
+     "share_of_episodes": 0.239
+    },
+    "2025H2": {
+     "mentions": 13,
+     "episodes": 9,
+     "per_100k_words": 3.85,
+     "per_episode": 0.394,
+     "share_of_episodes": 0.273
+    },
+    "2026H1": {
+     "mentions": 5,
+     "episodes": 3,
+     "per_100k_words": 1.42,
+     "per_episode": 0.167,
+     "share_of_episodes": 0.1
+    },
+    "2026H2": {
+     "mentions": 8,
+     "episodes": 3,
+     "per_100k_words": 3.44,
+     "per_episode": 0.4,
+     "share_of_episodes": 0.15
+    }
+   },
+   "early_per_100k": 6.81,
+   "late_per_100k": 2.22,
+   "trend_ratio": 0.37,
+   "trend_arrow": "↓",
+   "rank": 24,
+   "best_quotes": [
+    {
+     "speaker": "Thibault Louis-Lucas",
+     "quote": "during three years, we tried to fix the churn and we never, we never fixed the churn. The churn has always been like between 10 and 15% the monthly churn",
+     "date": "2024-11-29",
+     "link": "https://www.youtube.com/watch?v=o_KfvIHTsiA&t=3414s"
+    },
+    {
+     "speaker": "Laura Burkhauser",
+     "quote": "A lot of people really want to edit video when they get to Descript, and they try, and they just can't get over the hump.",
+     "date": "2025-12-15",
+     "link": "https://www.youtube.com/watch?v=LR_WOmcE9WI&t=1667s"
+    },
+    {
+     "speaker": "Matt Arbesfeld",
+     "quote": "you look at the graphs of usage of that second product, and it's like, wait, no one's using it. Why am I working on this thing? And you start to kind of get a little discouraged",
+     "date": "2025-05-12",
+     "link": "https://www.youtube.com/watch?v=LofdaeSJiLs&t=2298s"
+    }
+   ]
+  },
+  {
+   "id": "T14",
+   "name": "AI forgets my context and ignores instructions",
+   "definition": "Context windows, session limits, missing memory and weak prompting make AI tools lose track of work and user context, so users keep re-explaining.",
+   "episodes": 48,
+   "mentions": 107,
+   "mean_intensity": 2.42,
+   "pct_concrete": 0.785,
+   "pct_not_concrete": 0.215,
+   "pct_unsolved": 0.019,
+   "trend": {
+    "2024H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.15,
+     "per_episode": 0.027,
+     "share_of_episodes": 0.027
+    },
+    "2025H1": {
+     "mentions": 11,
+     "episodes": 8,
+     "per_100k_words": 1.86,
+     "per_episode": 0.239,
+     "share_of_episodes": 0.174
+    },
+    "2025H2": {
+     "mentions": 25,
+     "episodes": 11,
+     "per_100k_words": 7.4,
+     "per_episode": 0.758,
+     "share_of_episodes": 0.333
+    },
+    "2026H1": {
+     "mentions": 57,
+     "episodes": 20,
+     "per_100k_words": 16.17,
+     "per_episode": 1.9,
+     "share_of_episodes": 0.667
+    },
+    "2026H2": {
+     "mentions": 13,
+     "episodes": 8,
+     "per_100k_words": 5.59,
+     "per_episode": 0.65,
+     "share_of_episodes": 0.4
+    }
+   },
+   "early_per_100k": 0.95,
+   "late_per_100k": 11.96,
+   "trend_ratio": 8.59,
+   "trend_arrow": "↑↑",
+   "rank": 25,
+   "best_quotes": [
+    {
+     "speaker": "Carl Vellotti",
+     "quote": "The main reason that people don't like the output from AI is because there's just so many assumptions and so many things that it gets wrong because it really didn't have that in its context.",
+     "date": "2026-03-30",
+     "link": "https://www.youtube.com/watch?v=Eqh2iwSl570&t=1548s"
+    },
+    {
+     "speaker": "Jyothi Nookula",
+     "quote": "imagine if you have like 40 tools all of those are loaded into the context it eats into your context memory so by default your your LLM or your model would have very limited memory",
+     "date": "2026-07-13",
+     "link": "https://www.youtube.com/watch?v=uEK9ONplfRk&t=1605s"
+    },
+    {
+     "speaker": "Pawel Huryn",
+     "quote": "the biggest mistake would be to prompt it every time from scratch instead of using cloud I force myself to organize knowledge and this is very difficult to me",
+     "date": "2026-05-14",
+     "link": "https://www.youtube.com/watch?v=bITUsUsrxjM&t=4825s"
+    }
+   ]
+  },
+  {
+   "id": "T18",
+   "name": "Technical tools intimidate me as a non-engineer",
+   "definition": "Non-technical PMs and designers feel scared or blocked by terminals, Git, setup, debugging and developer-oriented integrations when they try to build.",
+   "episodes": 51,
+   "mentions": 78,
+   "mean_intensity": 2.26,
+   "pct_concrete": 0.654,
+   "pct_not_concrete": 0.346,
+   "pct_unsolved": 0.013,
+   "trend": {
+    "2024H2": {
+     "mentions": 3,
+     "episodes": 3,
+     "per_100k_words": 0.45,
+     "per_episode": 0.081,
+     "share_of_episodes": 0.081
+    },
+    "2025H1": {
+     "mentions": 23,
+     "episodes": 14,
+     "per_100k_words": 3.89,
+     "per_episode": 0.5,
+     "share_of_episodes": 0.304
+    },
+    "2025H2": {
+     "mentions": 14,
+     "episodes": 11,
+     "per_100k_words": 4.15,
+     "per_episode": 0.424,
+     "share_of_episodes": 0.333
+    },
+    "2026H1": {
+     "mentions": 32,
+     "episodes": 18,
+     "per_100k_words": 9.08,
+     "per_episode": 1.067,
+     "share_of_episodes": 0.6
+    },
+    "2026H2": {
+     "mentions": 6,
+     "episodes": 5,
+     "per_100k_words": 2.58,
+     "per_episode": 0.3,
+     "share_of_episodes": 0.25
+    }
+   },
+   "early_per_100k": 2.06,
+   "late_per_100k": 6.49,
+   "trend_ratio": 2.73,
+   "trend_arrow": "↑",
+   "rank": 26,
+   "best_quotes": [
+    {
+     "speaker": "Andy Carroll",
+     "quote": "I was making loads of development changes and seeing how things were developing locally. And then as soon as it came to deploy, I had just hundreds of errors. I spent days trying to get the thing live",
+     "date": "2025-05-16",
+     "link": "https://www.youtube.com/watch?v=oLmHdymHHg0&t=1466s"
+    },
+    {
+     "speaker": "Gabor Meyer",
+     "quote": "And that's what holds back most product managers. It is just simply, oh, I don't know where to start, how to set up my system.",
+     "date": "2026-04-30",
+     "link": "https://www.youtube.com/watch?v=kQelqKkI-EQ&t=6317s"
+    }
+   ]
+  },
+  {
+   "id": "T34",
+   "name": "Nobody notices what we launch or post",
+   "definition": "Companies and creators can't get distribution or attention, and the channels they depend on decay or disappear.",
+   "episodes": 45,
+   "mentions": 125,
+   "mean_intensity": 2.56,
+   "pct_concrete": 0.464,
+   "pct_not_concrete": 0.536,
+   "pct_unsolved": 0.072,
+   "trend": {
+    "2024H2": {
+     "mentions": 51,
+     "episodes": 19,
+     "per_100k_words": 7.6,
+     "per_episode": 1.378,
+     "share_of_episodes": 0.514
+    },
+    "2025H1": {
+     "mentions": 51,
+     "episodes": 15,
+     "per_100k_words": 8.62,
+     "per_episode": 1.109,
+     "share_of_episodes": 0.326
+    },
+    "2025H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 3.55,
+     "per_episode": 0.364,
+     "share_of_episodes": 0.212
+    },
+    "2026H1": {
+     "mentions": 7,
+     "episodes": 1,
+     "per_100k_words": 1.99,
+     "per_episode": 0.233,
+     "share_of_episodes": 0.033
+    },
+    "2026H2": {
+     "mentions": 4,
+     "episodes": 3,
+     "per_100k_words": 1.72,
+     "per_episode": 0.2,
+     "share_of_episodes": 0.15
+    }
+   },
+   "early_per_100k": 8.08,
+   "late_per_100k": 1.88,
+   "trend_ratio": 0.28,
+   "trend_arrow": "↓↓",
+   "rank": 27,
+   "best_quotes": [
+    {
+     "speaker": "Brett Williams",
+     "quote": "These algorithms make me feel just so unimportant because they can just change one night and your reach is just gone. It's very scary.",
+     "date": "2025-06-07",
+     "link": "https://www.youtube.com/watch?v=2oKBJKFZKlE&t=1681s"
+    },
+    {
+     "speaker": "Thibault Louis-Lucas",
+     "quote": "just after three days after signing the form and not 30 days, our entire API got cut off. like no access, users couldn't do anything, nothing.",
+     "date": "2024-11-29",
+     "link": "https://www.youtube.com/watch?v=o_KfvIHTsiA&t=2819s"
+    },
+    {
+     "speaker": "Jacob Bank",
+     "quote": "You have no product, no customers, no messaging, no marketing, no positioning. No one cares at all about you.",
+     "date": "2025-09-19",
+     "link": "https://www.youtube.com/watch?v=SGUXMugyo6g&t=2873s"
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "name": "Hiring the right people is a costly gamble",
+   "definition": "Companies struggle to find and judge good candidates, and a wrong hire is very expensive.",
+   "episodes": 43,
+   "mentions": 60,
+   "mean_intensity": 2.57,
+   "pct_concrete": 0.467,
+   "pct_not_concrete": 0.533,
+   "pct_unsolved": 0.083,
+   "trend": {
+    "2024H2": {
+     "mentions": 14,
+     "episodes": 12,
+     "per_100k_words": 2.09,
+     "per_episode": 0.378,
+     "share_of_episodes": 0.324
+    },
+    "2025H1": {
+     "mentions": 22,
+     "episodes": 13,
+     "per_100k_words": 3.72,
+     "per_episode": 0.478,
+     "share_of_episodes": 0.283
+    },
+    "2025H2": {
+     "mentions": 11,
+     "episodes": 10,
+     "per_100k_words": 3.26,
+     "per_episode": 0.333,
+     "share_of_episodes": 0.303
+    },
+    "2026H1": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.28,
+     "per_episode": 0.033,
+     "share_of_episodes": 0.033
+    },
+    "2026H2": {
+     "mentions": 12,
+     "episodes": 7,
+     "per_100k_words": 5.16,
+     "per_episode": 0.6,
+     "share_of_episodes": 0.35
+    }
+   },
+   "early_per_100k": 2.85,
+   "late_per_100k": 2.22,
+   "trend_ratio": 0.81,
+   "trend_arrow": "→",
+   "rank": 28,
+   "best_quotes": [
+    {
+     "speaker": "Shravan Tickoo",
+     "quote": "they end up hiring somebody as a director of product. And by the time they realize three months are gone, they've already spent like 20, 30 lakh rupees and the culture is gone.",
+     "date": "2024-10-26",
+     "link": "https://www.youtube.com/watch?v=dOrrxtVsbyQ&t=9593s"
+    },
+    {
+     "speaker": "Mirela Mus",
+     "quote": "many companies are not aware that if an employee, let's say, negotiates a $100,000 salary, they don't pay $100,000, they will pay $120,000 to $125,000 as the all-in cost",
+     "date": "2024-09-13",
+     "link": "https://www.youtube.com/watch?v=k-dfgYRJtFM&t=3354s"
+    },
+    {
+     "speaker": "Julie Zhuo",
+     "quote": "they're going to join and two or three months later, they're going to be really unhappy because they felt like I presented a false image and the job is actually totally different.",
+     "date": "2025-09-01",
+     "link": "https://www.youtube.com/watch?v=1UAwtKjgO9Y&t=1502s"
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "name": "Interviews are grueling and I fumble them",
+   "definition": "PM interview loops are long, opaque and getting harder, and candidates struggle to prepare for them or to show their real ability.",
+   "episodes": 37,
+   "mentions": 122,
+   "mean_intensity": 2.81,
+   "pct_concrete": 0.656,
+   "pct_not_concrete": 0.344,
+   "pct_unsolved": 0.025,
+   "trend": {
+    "2024H2": {
+     "mentions": 39,
+     "episodes": 12,
+     "per_100k_words": 5.81,
+     "per_episode": 1.054,
+     "share_of_episodes": 0.324
+    },
+    "2025H1": {
+     "mentions": 61,
+     "episodes": 15,
+     "per_100k_words": 10.31,
+     "per_episode": 1.326,
+     "share_of_episodes": 0.326
+    },
+    "2025H2": {
+     "mentions": 8,
+     "episodes": 4,
+     "per_100k_words": 2.37,
+     "per_episode": 0.242,
+     "share_of_episodes": 0.121
+    },
+    "2026H1": {
+     "mentions": 9,
+     "episodes": 4,
+     "per_100k_words": 2.55,
+     "per_episode": 0.3,
+     "share_of_episodes": 0.133
+    },
+    "2026H2": {
+     "mentions": 5,
+     "episodes": 2,
+     "per_100k_words": 2.15,
+     "per_episode": 0.25,
+     "share_of_episodes": 0.1
+    }
+   },
+   "early_per_100k": 7.92,
+   "late_per_100k": 2.39,
+   "trend_ratio": 0.34,
+   "trend_arrow": "↓",
+   "rank": 29,
+   "best_quotes": [
+    {
+     "speaker": "Phyl Terry",
+     "quote": "I cannot tell you how demoralizing it is to do a quote a bunch of interviews and not get very far, or even worse, get to the finalist role and get a silver medal.",
+     "date": "2025-05-06",
+     "link": "https://www.youtube.com/watch?v=fnBX7uc14tw&t=2285s"
+    },
+    {
+     "speaker": "Lewis C. Lin",
+     "quote": "This whole interview game is BS, and I should just give up and quit now and go to a different country where I can just claim a pension.",
+     "date": "2025-03-28",
+     "link": "https://www.youtube.com/watch?v=jkTPnrqs1zw&t=3291s"
+    },
+    {
+     "speaker": "Gabor Meyer",
+     "quote": "previously I went into feng interviews but I always failed at the last step I went into the loop but I didn't get the job so I knew that something was broken",
+     "date": "2026-04-30",
+     "link": "https://www.youtube.com/watch?v=kQelqKkI-EQ&t=7180s"
+    }
+   ]
+  },
+  {
+   "id": "T19",
+   "name": "AI costs and usage limits keep biting",
+   "definition": "Token bills, model prices, licenses and usage caps make AI work and AI products expensive, unpredictable or cut off partway through.",
+   "episodes": 38,
+   "mentions": 60,
+   "mean_intensity": 2.58,
+   "pct_concrete": 0.633,
+   "pct_not_concrete": 0.367,
+   "pct_unsolved": 0.067,
+   "trend": {
+    "2024H2": {
+     "mentions": 2,
+     "episodes": 1,
+     "per_100k_words": 0.3,
+     "per_episode": 0.054,
+     "share_of_episodes": 0.027
+    },
+    "2025H1": {
+     "mentions": 8,
+     "episodes": 5,
+     "per_100k_words": 1.35,
+     "per_episode": 0.174,
+     "share_of_episodes": 0.109
+    },
+    "2025H2": {
+     "mentions": 13,
+     "episodes": 9,
+     "per_100k_words": 3.85,
+     "per_episode": 0.394,
+     "share_of_episodes": 0.273
+    },
+    "2026H1": {
+     "mentions": 22,
+     "episodes": 14,
+     "per_100k_words": 6.24,
+     "per_episode": 0.733,
+     "share_of_episodes": 0.467
+    },
+    "2026H2": {
+     "mentions": 15,
+     "episodes": 9,
+     "per_100k_words": 6.45,
+     "per_episode": 0.75,
+     "share_of_episodes": 0.45
+    }
+   },
+   "early_per_100k": 0.79,
+   "late_per_100k": 6.32,
+   "trend_ratio": 5.28,
+   "trend_arrow": "↑↑",
+   "rank": 30,
+   "best_quotes": [
+    {
+     "speaker": "Naman Pandey",
+     "quote": "I am, like, mortally afraid of ever using Anthropic APIs because... One prompt and it burns through $20 like it's nothing.",
+     "date": "2026-03-17",
+     "link": "https://www.youtube.com/watch?v=YLXRg078EKs&t=3910s"
+    },
+    {
+     "speaker": "Pawel Huryn",
+     "quote": "they rely heavily on taking screenshots and screenshots mean a lot of tokens and if you have some tasks that you want to repeat regularly or complex processes, you can easily consume like $100 in an hour",
+     "date": "2026-05-14",
+     "link": "https://www.youtube.com/watch?v=bITUsUsrxjM&t=3930s"
+    }
+   ]
+  },
+  {
+   "id": "T28",
+   "name": "I'm an order-taker for execs and sales",
+   "definition": "Execs, founders and sales dictate features and override PMs, so PMs deliver handed-down lists instead of owning outcomes.",
+   "episodes": 32,
+   "mentions": 83,
+   "mean_intensity": 3.05,
+   "pct_concrete": 0.458,
+   "pct_not_concrete": 0.542,
+   "pct_unsolved": 0.024,
+   "trend": {
+    "2024H2": {
+     "mentions": 43,
+     "episodes": 14,
+     "per_100k_words": 6.41,
+     "per_episode": 1.162,
+     "share_of_episodes": 0.378
+    },
+    "2025H1": {
+     "mentions": 26,
+     "episodes": 10,
+     "per_100k_words": 4.39,
+     "per_episode": 0.565,
+     "share_of_episodes": 0.217
+    },
+    "2025H2": {
+     "mentions": 11,
+     "episodes": 6,
+     "per_100k_words": 3.26,
+     "per_episode": 0.333,
+     "share_of_episodes": 0.182
+    },
+    "2026H1": {
+     "mentions": 2,
+     "episodes": 1,
+     "per_100k_words": 0.57,
+     "per_episode": 0.067,
+     "share_of_episodes": 0.033
+    },
+    "2026H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.43,
+     "per_episode": 0.05,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 5.46,
+   "late_per_100k": 0.51,
+   "trend_ratio": 0.17,
+   "trend_arrow": "↓↓",
+   "rank": 31,
+   "best_quotes": [
+    {
+     "speaker": "David Pereira",
+     "quote": "But I realized that actually I was a backlog manager. Day in, day out, I had to manage the backlog, ensure that the wants of stakeholders were there.",
+     "date": "2025-04-08",
+     "link": "https://www.youtube.com/watch?v=0kHsnDxpETI&t=250s"
+    },
+    {
+     "speaker": "Ed Biden",
+     "quote": "the CEO sort of berated me to build a kind of discounts feature. And eventually we decided we were going to build this. We had to completely rebuild the checkout to do it.",
+     "date": "2024-09-24",
+     "link": "https://www.youtube.com/watch?v=tsHip4IKtoU&t=7977s"
+    }
+   ]
+  },
+  {
+   "id": "T30",
+   "name": "I'm blamed for numbers I don't control",
+   "definition": "PMs and growth leaders are accountable for revenue and metrics while other teams own the levers, which puts their jobs at risk.",
+   "episodes": 24,
+   "mentions": 53,
+   "mean_intensity": 3.34,
+   "pct_concrete": 0.358,
+   "pct_not_concrete": 0.642,
+   "pct_unsolved": 0.094,
+   "trend": {
+    "2024H2": {
+     "mentions": 32,
+     "episodes": 12,
+     "per_100k_words": 4.77,
+     "per_episode": 0.865,
+     "share_of_episodes": 0.324
+    },
+    "2025H1": {
+     "mentions": 18,
+     "episodes": 9,
+     "per_100k_words": 3.04,
+     "per_episode": 0.391,
+     "share_of_episodes": 0.196
+    },
+    "2025H2": {
+     "mentions": 2,
+     "episodes": 2,
+     "per_100k_words": 0.59,
+     "per_episode": 0.061,
+     "share_of_episodes": 0.061
+    },
+    "2026H1": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    },
+    "2026H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.43,
+     "per_episode": 0.05,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 3.96,
+   "late_per_100k": 0.17,
+   "trend_ratio": 0.15,
+   "trend_arrow": "↓↓",
+   "rank": 32,
+   "best_quotes": [
+    {
+     "speaker": "Hila Qu",
+     "quote": "if your title is VP growth and it's not growing, What are you doing there? It's a hard job. But in reality, there are so many factors that can contribute to a product growing or not growing.",
+     "date": "2024-10-15",
+     "link": "https://www.youtube.com/watch?v=AdSoYYPPfNc&t=4548s"
+    },
+    {
+     "speaker": "Maria Cuasay",
+     "quote": "I didn't get any wins until like four months later, but, By that time, I just had no more buy-in from leadership. It was too late.",
+     "date": "2024-11-02",
+     "link": "https://www.youtube.com/watch?v=U8jlVqplC5I&t=7723s"
+    },
+    {
+     "speaker": "Sam Kawsarani",
+     "quote": "Spoiler alert, you don't control anything. Pretty much most of the time, even those bets and strategies that we're talking about, most of the time those bets are placed by someone else.",
+     "date": "2024-09-09",
+     "link": "https://www.youtube.com/watch?v=Q3jc5NAAUT4&t=5342s"
+    }
+   ]
+  },
+  {
+   "id": "T15",
+   "name": "We can't tell if our AI is any good",
+   "definition": "AI product teams lack reliable, affordable methods, skills or ownership to measure whether their AI features and agents actually work.",
+   "episodes": 26,
+   "mentions": 118,
+   "mean_intensity": 2.73,
+   "pct_concrete": 0.814,
+   "pct_not_concrete": 0.186,
+   "pct_unsolved": 0.034,
+   "trend": {
+    "2024H2": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    },
+    "2025H1": {
+     "mentions": 10,
+     "episodes": 5,
+     "per_100k_words": 1.69,
+     "per_episode": 0.217,
+     "share_of_episodes": 0.109
+    },
+    "2025H2": {
+     "mentions": 27,
+     "episodes": 7,
+     "per_100k_words": 8.0,
+     "per_episode": 0.818,
+     "share_of_episodes": 0.212
+    },
+    "2026H1": {
+     "mentions": 49,
+     "episodes": 7,
+     "per_100k_words": 13.9,
+     "per_episode": 1.633,
+     "share_of_episodes": 0.233
+    },
+    "2026H2": {
+     "mentions": 32,
+     "episodes": 7,
+     "per_100k_words": 13.75,
+     "per_episode": 1.6,
+     "share_of_episodes": 0.35
+    }
+   },
+   "early_per_100k": 0.79,
+   "late_per_100k": 13.84,
+   "trend_ratio": 11.1,
+   "trend_arrow": "↑↑",
+   "rank": 33,
+   "best_quotes": [
+    {
+     "speaker": "Ankit Shukla",
+     "quote": "Most of the PMs have no idea about how to write evaluations. They have no idea about how to go ahead and build a production level app.",
+     "date": "2026-02-19",
+     "link": "https://www.youtube.com/watch?v=Raa3qjEBvKE&t=44s"
+    },
+    {
+     "speaker": "Shreya Shankar",
+     "quote": "we just dump this trace into ChatGPT. I mean, you can probably even do it now. Or Claude. And we ask, was the assistant correct? And then ChatGPT will say, yeah, absolutely.",
+     "date": "2026-01-15",
+     "link": "https://www.youtube.com/watch?v=J7N9FMouSKg&t=884s"
+    },
+    {
+     "speaker": "Mahesh Yadav",
+     "quote": "Who has a half a million dollars to run emails?",
+     "date": "2026-11-24",
+     "link": "https://www.youtube.com/watch?v=MnGPn36NgK8&t=4113s"
+    }
+   ]
+  },
+  {
+   "id": "T33",
+   "name": "Pricing and monetization are hard to get right",
+   "definition": "Setting and changing pricing and packaging is risky and contentious, and AI breaks seat-based and recurring revenue models.",
+   "episodes": 25,
+   "mentions": 63,
+   "mean_intensity": 2.83,
+   "pct_concrete": 0.444,
+   "pct_not_concrete": 0.556,
+   "pct_unsolved": 0.048,
+   "trend": {
+    "2024H2": {
+     "mentions": 37,
+     "episodes": 12,
+     "per_100k_words": 5.51,
+     "per_episode": 1.0,
+     "share_of_episodes": 0.324
+    },
+    "2025H1": {
+     "mentions": 17,
+     "episodes": 8,
+     "per_100k_words": 2.87,
+     "per_episode": 0.37,
+     "share_of_episodes": 0.174
+    },
+    "2025H2": {
+     "mentions": 8,
+     "episodes": 4,
+     "per_100k_words": 2.37,
+     "per_episode": 0.242,
+     "share_of_episodes": 0.121
+    },
+    "2026H1": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    },
+    "2026H2": {
+     "mentions": 1,
+     "episodes": 1,
+     "per_100k_words": 0.43,
+     "per_episode": 0.05,
+     "share_of_episodes": 0.05
+    }
+   },
+   "early_per_100k": 4.28,
+   "late_per_100k": 0.17,
+   "trend_ratio": 0.14,
+   "trend_arrow": "↓↓",
+   "rank": 34,
+   "best_quotes": [
+    {
+     "speaker": "Zach Lloyd",
+     "quote": "it's like we're in this awkward position where it's like the more someone uses it, the more it costs us.",
+     "date": "2025-09-27",
+     "link": "https://www.youtube.com/watch?v=qMfdPodjfmA&t=1249s"
+    },
+    {
+     "speaker": "Gagan Biyani",
+     "quote": "However, they did not value that at the same cost that it cost us to deliver it.",
+     "date": "2024-10-12",
+     "link": "https://www.youtube.com/watch?v=X_ho4XPWrek&t=530s"
+    },
+    {
+     "speaker": "Kyle Poyar",
+     "quote": "And that's when you start getting into some really tricky areas where you can get a lot of backlash and and potential churn even though you see it as maybe mathematically this is a model that worked really well.",
+     "date": "2024-08-19",
+     "link": "https://www.youtube.com/watch?v=WQMQ4XPTJ_U&t=2046s"
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "name": "I'm underpaid and afraid to negotiate",
+   "definition": "People leave money on the table or take hidden risk because negotiating is scary and pay, levels and equity are hard to understand.",
+   "episodes": 21,
+   "mentions": 45,
+   "mean_intensity": 2.82,
+   "pct_concrete": 0.511,
+   "pct_not_concrete": 0.489,
+   "pct_unsolved": 0.089,
+   "trend": {
+    "2024H2": {
+     "mentions": 24,
+     "episodes": 7,
+     "per_100k_words": 3.58,
+     "per_episode": 0.649,
+     "share_of_episodes": 0.189
+    },
+    "2025H1": {
+     "mentions": 16,
+     "episodes": 9,
+     "per_100k_words": 2.7,
+     "per_episode": 0.348,
+     "share_of_episodes": 0.196
+    },
+    "2025H2": {
+     "mentions": 5,
+     "episodes": 5,
+     "per_100k_words": 1.48,
+     "per_episode": 0.152,
+     "share_of_episodes": 0.152
+    },
+    "2026H1": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    },
+    "2026H2": {
+     "mentions": 0,
+     "episodes": 0,
+     "per_100k_words": 0.0,
+     "per_episode": 0.0,
+     "share_of_episodes": 0.0
+    }
+   },
+   "early_per_100k": 3.17,
+   "late_per_100k": 0.0,
+   "trend_ratio": 0.14,
+   "trend_arrow": "↓↓",
+   "rank": 35,
+   "best_quotes": [
+    {
+     "speaker": "Collin Lernell",
+     "quote": "the difference between that and the original offer with appreciation of equity over the course of four years can literally be like a million, $2 million in some cases.",
+     "date": "2024-12-07",
+     "link": "https://www.youtube.com/watch?v=nBrHS7kIVnY&t=6863s"
+    },
+    {
+     "speaker": "Satish Mummareddy",
+     "quote": "a lot of my compensation was in stock options at the company. So my base salary was roughly what I was getting at Yahoo. But I had a lot of stock options that actually were paper money that eventually became nothing.",
+     "date": "2025-03-14",
+     "link": "https://www.youtube.com/watch?v=ODpFomsUb_s&t=401s"
+    },
+    {
+     "speaker": "Shobhit Chugh",
+     "quote": "one of the things that I was most scared of, but you all made me do was to go back and ask for 100K more than what the company had offered me.",
+     "date": "2024-10-23",
+     "link": "https://www.youtube.com/watch?v=B5j84VU9OeY&t=1875s"
+    }
+   ]
+  }
+ ],
+ "family_share_by_half": {
+  "growth & GTM": {
+   "2024H2": {
+    "share": 0.148,
+    "mentions": 162
+   },
+   "2025H1": {
+    "share": 0.106,
+    "mentions": 121
+   },
+   "2025H2": {
+    "share": 0.075,
+    "mentions": 52
+   },
+   "2026H1": {
+    "share": 0.031,
+    "mentions": 20
+   },
+   "2026H2": {
+    "share": 0.066,
+    "mentions": 29
+   }
+  },
+  "craft & execution": {
+   "2024H2": {
+    "share": 0.155,
+    "mentions": 170
+   },
+   "2025H1": {
+    "share": 0.161,
+    "mentions": 183
+   },
+   "2025H2": {
+    "share": 0.198,
+    "mentions": 138
+   },
+   "2026H1": {
+    "share": 0.148,
+    "mentions": 95
+   },
+   "2026H2": {
+    "share": 0.216,
+    "mentions": 95
+   }
+  },
+  "leadership & org": {
+   "2024H2": {
+    "share": 0.274,
+    "mentions": 300
+   },
+   "2025H1": {
+    "share": 0.137,
+    "mentions": 156
+   },
+   "2025H2": {
+    "share": 0.08,
+    "mentions": 56
+   },
+   "2026H1": {
+    "share": 0.03,
+    "mentions": 19
+   },
+   "2026H2": {
+    "share": 0.089,
+    "mentions": 39
+   }
+  },
+  "job search & hiring": {
+   "2024H2": {
+    "share": 0.122,
+    "mentions": 134
+   },
+   "2025H1": {
+    "share": 0.157,
+    "mentions": 179
+   },
+   "2025H2": {
+    "share": 0.086,
+    "mentions": 60
+   },
+   "2026H1": {
+    "share": 0.04,
+    "mentions": 26
+   },
+   "2026H2": {
+    "share": 0.057,
+    "mentions": 25
+   }
+  },
+  "AI adoption & org": {
+   "2024H2": {
+    "share": 0.016,
+    "mentions": 17
+   },
+   "2025H1": {
+    "share": 0.03,
+    "mentions": 34
+   },
+   "2025H2": {
+    "share": 0.055,
+    "mentions": 38
+   },
+   "2026H1": {
+    "share": 0.102,
+    "mentions": 66
+   },
+   "2026H2": {
+    "share": 0.107,
+    "mentions": 47
+   }
+  },
+  "AI building & quality": {
+   "2024H2": {
+    "share": 0.022,
+    "mentions": 24
+   },
+   "2025H1": {
+    "share": 0.102,
+    "mentions": 116
+   },
+   "2025H2": {
+    "share": 0.279,
+    "mentions": 194
+   },
+   "2026H1": {
+    "share": 0.497,
+    "mentions": 320
+   },
+   "2026H2": {
+    "share": 0.343,
+    "mentions": 151
+   }
+  },
+  "career & identity": {
+   "2024H2": {
+    "share": 0.197,
+    "mentions": 215
+   },
+   "2025H1": {
+    "share": 0.237,
+    "mentions": 269
+   },
+   "2025H2": {
+    "share": 0.145,
+    "mentions": 101
+   },
+   "2026H1": {
+    "share": 0.095,
+    "mentions": 61
+   },
+   "2026H2": {
+    "share": 0.08,
+    "mentions": 35
+   }
+  },
+  "other": {
+   "2024H2": {
+    "share": 0.066,
+    "mentions": 72
+   },
+   "2025H1": {
+    "share": 0.069,
+    "mentions": 79
+   },
+   "2025H2": {
+    "share": 0.082,
+    "mentions": 57
+   },
+   "2026H1": {
+    "share": 0.057,
+    "mentions": 37
+   },
+   "2026H2": {
+    "share": 0.043,
+    "mentions": 19
+   }
+  }
+ },
+ "notes": {
+  "mean_intensity": "1-5, as rated from the speaker's words",
+  "pct_concrete": "share of mentions where the show offered a concrete fix",
+  "pct_unsolved": "share of mentions where no fix was offered",
+  "trend": "mentions per half-year; per_100k_words normalises for episode length"
+ }
+}

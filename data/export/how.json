@@ -1,0 +1,174 @@
+{
+ "n_items": 120,
+ "n_heldout_episodes": 46,
+ "instruction": "You are a senior PM reviewer. List the 3 most important problems with this artifact.",
+ "grading": "A separate Claude Sonnet call saw the guest's point and one critique and answered yes, partial or no. Strict = yes.",
+ "open_ended": {
+  "sonnet": {
+   "strict": {
+    "rate": 0.558,
+    "ci95": [
+     0.467,
+     0.65
+    ]
+   },
+   "lenient": {
+    "rate": 0.75,
+    "ci95": [
+     0.696,
+     0.804
+    ]
+   },
+   "verdicts": {
+    "yes": 67,
+    "partial": 46,
+    "no": 7
+   }
+  },
+  "opus": {
+   "strict": {
+    "rate": 0.592,
+    "ci95": [
+     0.5,
+     0.683
+    ]
+   },
+   "lenient": {
+    "rate": 0.754,
+    "ci95": [
+     0.696,
+     0.812
+    ]
+   },
+   "verdicts": {
+    "yes": 71,
+    "partial": 39,
+    "no": 10
+   }
+  },
+  "sonnet_with_principles": {
+   "strict": {
+    "rate": 0.625,
+    "ci95": [
+     0.533,
+     0.708
+    ]
+   },
+   "lenient": {
+    "rate": 0.775,
+    "ci95": [
+     0.717,
+     0.829
+    ]
+   },
+   "verdicts": {
+    "yes": 75,
+    "partial": 36,
+    "no": 9
+   }
+  }
+ },
+ "principles_gain": {
+  "diff": 0.067,
+  "ci95": [
+   -0.008,
+   0.142
+  ],
+  "significant": false
+ },
+ "right_principle_in_context": {
+  "hits": 22,
+  "n": 23
+ },
+ "new_points": {
+  "n": 85,
+  "of": 120,
+  "share": 0.708
+ },
+ "handcheck": {
+  "n": 20,
+  "agreement": 0.9,
+  "kappa": 0.81
+ },
+ "per_type": {
+  "ai_feature_agent": {
+   "n": 11,
+   "sonnet": 0.818,
+   "opus": 0.727,
+   "sonnet_with_principles": 0.818
+  },
+  "eval_plan": {
+   "n": 9,
+   "sonnet": 0.556,
+   "opus": 0.667,
+   "sonnet_with_principles": 0.667
+  },
+  "hiring_interview": {
+   "n": 11,
+   "sonnet": 0.455,
+   "opus": 0.455,
+   "sonnet_with_principles": 0.545
+  },
+  "launch_gtm": {
+   "n": 11,
+   "sonnet": 0.455,
+   "opus": 0.545,
+   "sonnet_with_principles": 0.455
+  },
+  "metrics_experiment": {
+   "n": 11,
+   "sonnet": 0.273,
+   "opus": 0.364,
+   "sonnet_with_principles": 0.636
+  },
+  "prd_spec": {
+   "n": 12,
+   "sonnet": 0.333,
+   "opus": 0.583,
+   "sonnet_with_principles": 0.417
+  },
+  "prompt_context": {
+   "n": 11,
+   "sonnet": 0.727,
+   "opus": 0.818,
+   "sonnet_with_principles": 0.727
+  },
+  "prototype_design": {
+   "n": 10,
+   "sonnet": 0.8,
+   "opus": 0.7,
+   "sonnet_with_principles": 0.8
+  },
+  "roadmap_prioritization": {
+   "n": 11,
+   "sonnet": 0.727,
+   "opus": 0.636,
+   "sonnet_with_principles": 0.727
+  },
+  "strategy": {
+   "n": 11,
+   "sonnet": 0.636,
+   "opus": 0.636,
+   "sonnet_with_principles": 0.636
+  },
+  "writing_communication": {
+   "n": 12,
+   "sonnet": 0.417,
+   "opus": 0.417,
+   "sonnet_with_principles": 0.5
+  }
+ },
+ "type_labels": {
+  "prd_spec": "PRD / spec",
+  "eval_plan": "AI eval plan",
+  "strategy": "Strategy doc",
+  "roadmap_prioritization": "Roadmap / prioritization",
+  "prototype_design": "Prototype / design review",
+  "metrics_experiment": "Metrics / experiment plan",
+  "launch_gtm": "Launch / go-to-market plan",
+  "ai_feature_agent": "AI feature / agent spec",
+  "prompt_context": "Prompt / context design",
+  "hiring_interview": "Hiring / interview plan",
+  "writing_communication": "Writing / update"
+ }
+}

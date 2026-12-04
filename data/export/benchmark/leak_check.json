@@ -1,0 +1,1564 @@
+{
+ "chance": 0.125,
+ "set": "candidates_v4 (frozen in data/game/options.json)",
+ "rule": "options only, no document; guesser picks the guest line; 20 sets per call; Wilson 95% interval",
+ "final": {
+  "sonnet": {
+   "model": "sonnet",
+   "n": 120,
+   "hits": 13,
+   "rate": 0.108,
+   "ci95": [
+    0.064,
+    0.177
+   ],
+   "chance": 0.125,
+   "missing": [],
+   "per_doc": [
+    {
+     "id": "E000",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E001",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E002",
+     "answer": 7,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E003",
+     "answer": 3,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E004",
+     "answer": 4,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E005",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E006",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E007",
+     "answer": 6,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E008",
+     "answer": 6,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E009",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E010",
+     "answer": 6,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E011",
+     "answer": 7,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E012",
+     "answer": 4,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E013",
+     "answer": 6,
+     "guess": 6,
+     "hit": true
+    },
+    {
+     "id": "E014",
+     "answer": 8,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E015",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E016",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E017",
+     "answer": 4,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E018",
+     "answer": 7,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E019",
+     "answer": 4,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E020",
+     "answer": 5,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E021",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E022",
+     "answer": 8,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E023",
+     "answer": 8,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E024",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E025",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E026",
+     "answer": 1,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E027",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E028",
+     "answer": 6,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E029",
+     "answer": 6,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E030",
+     "answer": 3,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E031",
+     "answer": 2,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E032",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E033",
+     "answer": 7,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E034",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E035",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E036",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E037",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E038",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E039",
+     "answer": 1,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E040",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E041",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E042",
+     "answer": 5,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E043",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E044",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E045",
+     "answer": 1,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E046",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E047",
+     "answer": 2,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E048",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E049",
+     "answer": 6,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E050",
+     "answer": 5,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E051",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E052",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E053",
+     "answer": 8,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E054",
+     "answer": 1,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E055",
+     "answer": 2,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E056",
+     "answer": 2,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E057",
+     "answer": 5,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E058",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E059",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E060",
+     "answer": 2,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E061",
+     "answer": 6,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E062",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E063",
+     "answer": 7,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E064",
+     "answer": 5,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E065",
+     "answer": 6,
+     "guess": 6,
+     "hit": true
+    },
+    {
+     "id": "E066",
+     "answer": 7,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E067",
+     "answer": 1,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E068",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E069",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E070",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E071",
+     "answer": 5,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E072",
+     "answer": 3,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E073",
+     "answer": 8,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E074",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E075",
+     "answer": 1,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E076",
+     "answer": 4,
+     "guess": 4,
+     "hit": true
+    },
+    {
+     "id": "E077",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E078",
+     "answer": 5,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E079",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E080",
+     "answer": 4,
+     "guess": 4,
+     "hit": true
+    },
+    {
+     "id": "E081",
+     "answer": 7,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E082",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E083",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E084",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E085",
+     "answer": 2,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E086",
+     "answer": 1,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E087",
+     "answer": 1,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E088",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E089",
+     "answer": 8,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E090",
+     "answer": 2,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E091",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E092",
+     "answer": 8,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E093",
+     "answer": 8,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E094",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E095",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E096",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E097",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E098",
+     "answer": 8,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E099",
+     "answer": 3,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E100",
+     "answer": 8,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E101",
+     "answer": 7,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E102",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E103",
+     "answer": 5,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E104",
+     "answer": 1,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E105",
+     "answer": 2,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E106",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E107",
+     "answer": 1,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E108",
+     "answer": 1,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E109",
+     "answer": 5,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E110",
+     "answer": 8,
+     "guess": 8,
+     "hit": true
+    },
+    {
+     "id": "E111",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E112",
+     "answer": 1,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E113",
+     "answer": 4,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E114",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E115",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E116",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E117",
+     "answer": 3,
+     "guess": 3,
+     "hit": true
+    },
+    {
+     "id": "E118",
+     "answer": 7,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E119",
+     "answer": 7,
+     "guess": 6,
+     "hit": false
+    }
+   ]
+  },
+  "opus": {
+   "model": "opus",
+   "n": 120,
+   "hits": 25,
+   "rate": 0.208,
+   "ci95": [
+    0.145,
+    0.289
+   ],
+   "chance": 0.125,
+   "missing": [],
+   "per_doc": [
+    {
+     "id": "E000",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E001",
+     "answer": 2,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E002",
+     "answer": 7,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E003",
+     "answer": 3,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E004",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E005",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E006",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E007",
+     "answer": 6,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E008",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E009",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E010",
+     "answer": 6,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E011",
+     "answer": 7,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E012",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E013",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E014",
+     "answer": 8,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E015",
+     "answer": 4,
+     "guess": 4,
+     "hit": true
+    },
+    {
+     "id": "E016",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E017",
+     "answer": 4,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E018",
+     "answer": 7,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E019",
+     "answer": 4,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E020",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E021",
+     "answer": 3,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E022",
+     "answer": 8,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E023",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E024",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E025",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E026",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E027",
+     "answer": 7,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E028",
+     "answer": 6,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E029",
+     "answer": 6,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E030",
+     "answer": 3,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E031",
+     "answer": 2,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E032",
+     "answer": 4,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E033",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E034",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E035",
+     "answer": 2,
+     "guess": 2,
+     "hit": true
+    },
+    {
+     "id": "E036",
+     "answer": 3,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E037",
+     "answer": 4,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E038",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E039",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E040",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E041",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E042",
+     "answer": 5,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E043",
+     "answer": 6,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E044",
+     "answer": 2,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E045",
+     "answer": 1,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E046",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E047",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E048",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E049",
+     "answer": 6,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E050",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E051",
+     "answer": 4,
+     "guess": 4,
+     "hit": true
+    },
+    {
+     "id": "E052",
+     "answer": 1,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E053",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E054",
+     "answer": 1,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E055",
+     "answer": 2,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E056",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E057",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E058",
+     "answer": 3,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E059",
+     "answer": 6,
+     "guess": 6,
+     "hit": true
+    },
+    {
+     "id": "E060",
+     "answer": 2,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E061",
+     "answer": 6,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E062",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E063",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E064",
+     "answer": 5,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E065",
+     "answer": 6,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E066",
+     "answer": 7,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E067",
+     "answer": 1,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E068",
+     "answer": 6,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E069",
+     "answer": 3,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E070",
+     "answer": 2,
+     "guess": 2,
+     "hit": true
+    },
+    {
+     "id": "E071",
+     "answer": 5,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E072",
+     "answer": 3,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E073",
+     "answer": 8,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E074",
+     "answer": 2,
+     "guess": 2,
+     "hit": true
+    },
+    {
+     "id": "E075",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E076",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E077",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E078",
+     "answer": 5,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E079",
+     "answer": 8,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E080",
+     "answer": 4,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E081",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E082",
+     "answer": 5,
+     "guess": 5,
+     "hit": true
+    },
+    {
+     "id": "E083",
+     "answer": 4,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E084",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E085",
+     "answer": 2,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E086",
+     "answer": 1,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E087",
+     "answer": 1,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E088",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E089",
+     "answer": 8,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E090",
+     "answer": 2,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E091",
+     "answer": 3,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E092",
+     "answer": 8,
+     "guess": 8,
+     "hit": true
+    },
+    {
+     "id": "E093",
+     "answer": 8,
+     "guess": 5,
+     "hit": false
+    },
+    {
+     "id": "E094",
+     "answer": 8,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E095",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E096",
+     "answer": 7,
+     "guess": 7,
+     "hit": true
+    },
+    {
+     "id": "E097",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E098",
+     "answer": 8,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E099",
+     "answer": 3,
+     "guess": 3,
+     "hit": true
+    },
+    {
+     "id": "E100",
+     "answer": 8,
+     "guess": 8,
+     "hit": true
+    },
+    {
+     "id": "E101",
+     "answer": 7,
+     "guess": 2,
+     "hit": false
+    },
+    {
+     "id": "E102",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E103",
+     "answer": 5,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E104",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E105",
+     "answer": 2,
+     "guess": 2,
+     "hit": true
+    },
+    {
+     "id": "E106",
+     "answer": 2,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E107",
+     "answer": 1,
+     "guess": 6,
+     "hit": false
+    },
+    {
+     "id": "E108",
+     "answer": 1,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E109",
+     "answer": 5,
+     "guess": 8,
+     "hit": false
+    },
+    {
+     "id": "E110",
+     "answer": 8,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E111",
+     "answer": 2,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E112",
+     "answer": 1,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E113",
+     "answer": 4,
+     "guess": 7,
+     "hit": false
+    },
+    {
+     "id": "E114",
+     "answer": 6,
+     "guess": 6,
+     "hit": true
+    },
+    {
+     "id": "E115",
+     "answer": 6,
+     "guess": 4,
+     "hit": false
+    },
+    {
+     "id": "E116",
+     "answer": 1,
+     "guess": 1,
+     "hit": true
+    },
+    {
+     "id": "E117",
+     "answer": 3,
+     "guess": 1,
+     "hit": false
+    },
+    {
+     "id": "E118",
+     "answer": 7,
+     "guess": 3,
+     "hit": false
+    },
+    {
+     "id": "E119",
+     "answer": 7,
+     "guess": 6,
+     "hit": false
+    }
+   ]
+  }
+ },
+ "history": {
+  "v1_sonnet_prelim": {
+   "n": 120,
+   "hits": 38,
+   "rate": 0.317,
+   "ci95": [
+    0.24,
+    0.404
+   ]
+  },
+  "v2_sonnet_prelim": {
+   "n": 120,
+   "hits": 24,
+   "rate": 0.2,
+   "ci95": [
+    0.138,
+    0.28
+   ]
+  },
+  "v3_sonnet_prelim": {
+   "n": 120,
+   "hits": 22,
+   "rate": 0.183,
+   "ci95": [
+    0.124,
+    0.262
+   ]
+  },
+  "v3_sonnet_final": {
+   "n": 120,
+   "hits": 22,
+   "rate": 0.183,
+   "ci95": [
+    0.124,
+    0.262
+   ]
+  },
+  "v3_opus_final": {
+   "n": 120,
+   "hits": 44,
+   "rate": 0.367,
+   "ci95": [
+    0.286,
+    0.456
+   ]
+  },
+  "v4_sonnet_prelim": {
+   "n": 120,
+   "hits": 9,
+   "rate": 0.075,
+   "ci95": [
+    0.04,
+    0.136
+   ]
+  },
+  "v4_sonnet_final": {
+   "n": 120,
+   "hits": 13,
+   "rate": 0.108,
+   "ci95": [
+    0.064,
+    0.177
+   ]
+  },
+  "v4_opus_prelim": {
+   "n": 120,
+   "hits": 26,
+   "rate": 0.217,
+   "ci95": [
+    0.152,
+    0.299
+   ]
+  },
+  "v4_opus_final": {
+   "n": 120,
+   "hits": 25,
+   "rate": 0.208,
+   "ci95": [
+    0.145,
+    0.289
+   ]
+  }
+ },
+ "versions": {
+  "v1": "first generation (critic-count order of decoys)",
+  "v2": "one-problem-per-line voice rules, model-ordered decoys",
+  "v3": "v2 rewritten to remove tells found by a diagnostic pass",
+  "v4": "fresh generation: up to 14 candidates per doc labelled premise/execution, 7 chosen with >=3 premise-level decoys where available, shared voice"
+ }
+}

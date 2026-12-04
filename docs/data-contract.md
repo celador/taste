@@ -4,8 +4,11 @@ The site reads three JSON files. Dev builds read them from `fixtures/`, producti
 `data/`. `scripts/build.mjs` runs the checks in `src/lib/checks.js` on all three and stops the build
 on any error. A production build also stops if any file has `"fixture": true`.
 
-The ship card maps the M0 export (`pain-index/export/`) onto these shapes. Keep extra fields out;
-unknown fields are ignored, missing ones fail the checks.
+`data/export/` is a verbatim copy of the M0 export (`pain-index/export/` at commit 1bf8f6b).
+`node scripts/map-export.mjs` maps it onto these shapes and writes `data/game.json`, `data/pain.json`
+and `data/how.json`; `--check` fails when they are stale. `test/numbers.test.js` recounts every
+printed number from the raw files in `data/export/benchmark/` and fails on any mismatch or on any
+number on `/` or `/how/` it can't trace. Unknown fields are ignored, missing ones fail the checks.
 
 ## `game.json`
 
@@ -58,30 +61,31 @@ The build writes `dist/data/game.json`: the same object with `body_md` replaced 
 
 ```json
 {
-  "generated": "2026-12-03",
+  "generated": "2026-12-04",
   "n_episodes": 166,
   "n_pains": 4011,
-  "span": "2024 to 2026",
-  "halves": ["2024 H1", "2024 H2", "2025 H1", "2025 H2", "2026 H1"],
+  "span": "Aug 2024 to Nov 2026",
+  "halves": ["2024 H2", "2025 H1", "2025 H2", "2026 H1", "2026 H2"],
   "families": [
-    {"id": "career", "name": "Career and the AI shift", "shares": [0.12, 0.15, 0.21, 0.27, 0.33]}
+    {"id": "ai_building_and_quality", "name": "AI building and quality", "shares": [0.022, 0.102, 0.279, 0.497, 0.343]}
   ],                               // shares: one per half, each half sums to ~1 across families
   "themes": [{
-    "id": "ai_job_fear",
-    "name": "AI might make my PM job disappear",
-    "family": "career",            // a families[].id
+    "id": "T13",
+    "name": "AI output is wrong, generic and needs babysitting",
+    "family": "…",                 // optional; the export has no theme→family map
     "definition": "one sentence",
     "rank": 1,                     // 1..n, unique; page lists themes by rank
-    "episodes": 60, "mentions": 240,
-    "mean_intensity": 3.78,        // 1–5
-    "pct_concrete": 0.06, "pct_not_concrete": 0.94, "pct_unsolved": 0.90,   // 0–1
-    "trend": {"direction": "rising", "early_share": 0.02, "late_share": 0.06,
-              "early_label": "2024", "late_label": "2026"},   // direction: rising | falling | steady
+    "episodes": 88, "mentions": 224,
+    "mean_intensity": 2.59,        // 1–5
+    "pct_concrete": 0.571, "pct_not_concrete": 0.429, "pct_unsolved": 0.027,   // 0–1
+    "trend": {"direction": "rising", "early_per_100k": 3.33, "late_per_100k": 22.73,
+              "early_label": "Aug 2024 to Jun 2025", "late_label": "2026"},  // direction: rising | falling | steady
     "quotes": [{"speaker": "…", "quote": "verbatim", "date": "2025-03-10",
                 "link": "https://www.youtube.com/watch?v=…&t=…s"}]          // 1–3
   }],
-  "unanswered": [                  // "pains the show hasn't answered yet", shown as episode ideas
-    {"theme": "ai_job_fear", "idea": "episode idea, one line", "why": "one line"}
+  "idea_threshold": 0.7,           // themes with pct_not_concrete >= this become episode ideas
+  "unanswered": [                  // shown as episode ideas; idea text from data/episode_ideas.json
+    {"theme": "T01", "idea": "episode idea, one line", "why": "94% of 83 mentions across 57 episodes got no concrete fix. …"}
   ]
 }
 ```
@@ -92,14 +96,20 @@ Nothing about the host's own framing, who raised a pain, hooks or products goes 
 
 ```json
 {
-  "generated": "2026-12-03",
-  "open_ended": {"n_docs": 120, "n_episodes": 46, "sonnet_rate": 0.56, "opus_rate": 0.59, "neither": 43},
+  "generated": "2026-12-04",
+  "open_ended": {"n_docs": 120, "n_episodes": 46, "sonnet_rate": 0.558, "opus_rate": 0.592,
+                 "sonnet_ci95": [0.467, 0.65], "opus_ci95": [0.5, 0.683], "neither": 43,
+                 "instruction": "…", "grading": "…"},       // sonnet = critic A, opus = critic C
   "principle_in_context": {"hits": 22, "n": 23},
-  "unique_points_rate": 0.71,      // held-out expert points that appear nowhere else in the catalogue
-  "grader_agreement": 0.90,        // hand-check agreement with the Claude grader
-  "principles_gain_points": 6.7,   // not significant at 120 docs; /how/ says so
-  "docs_kept": 120, "docs_dropped": 0,
-  "leak_check": {"rate": 0.14, "chance": 0.125}
+  "unique_points_rate": 0.708, "unique_points": {"n": 85, "of": 120},
+  "grader_agreement": 0.9, "grader_sample": 20,
+  "principles_gain_points": 6.7, "principles_gain_ci95_points": [-0.8, 14.2], "principles_gain_significant": false,
+  "docs_kept": 120, "docs_dropped": 0, "drop_rules": ["…"],
+  "leak_check": {"chance": 0.125, "rate": 0.108,
+                 "sonnet": {"hits": 13, "n": 120, "rate": 0.108}, "opus": {"hits": 25, "n": 120, "rate": 0.208}},
+  "other_format": {"format": "pick1", "chance": 0.125,
+                   "sonnet": {"hits": 57, "n": 120, "rate": 0.475, "ci95": [0.388, 0.564]}, "opus": {"…": "…"}},
+  "handcheck_kappa": 0.815
 }
 ```
 

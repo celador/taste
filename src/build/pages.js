@@ -8,6 +8,7 @@ export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (r) => `${Math.round(r * 1000) / 10}%`;
 const pct0 = (r) => `${Math.round(r * 100)}%`;
+const signed = (x) => (x < 0 ? `−${Math.abs(x)}` : `+${x}`);
 
 // Document markdown → HTML. Tables get a scroll wrapper so a wide table never widens the page.
 export function docHtml(md) {
@@ -74,6 +75,13 @@ export function homePage(game, { fixture }) {
   const body = `<section id="app" class="screen intro" data-pick-count="${game.pick_count}">
 <h1>${esc(title)}</h1>
 <p class="lede">Read a short PM document, pick ${picks} that matter most, and see whether you caught the one a guest on the show called out. Claude took the same test.</p>
+<p class="bar">${Object.keys(game.models)
+    .map((m, i) =>
+      i === 0
+        ? `${esc(modelName(m))} caught the guest's point on ${pct0(game.summary[m].rate)} of ${game.summary.n_docs} documents`
+        : `${esc(modelName(m))} on ${pct0(game.summary[m].rate)}`,
+    )
+    .join(", ")}. Random picks catch it ${pct(game.chance)} of the time.</p>
 <p class="first-doc">First up: <strong>${esc(first.kind)}</strong> <span class="muted">(${esc(first.type_label)})</span></p>
 <button class="btn primary" id="start" type="button" disabled>Start</button>
 <noscript><p>The game needs JavaScript. <a href="/how/">How we measured</a> works without it.</p></noscript>
@@ -101,37 +109,57 @@ export function howPage(game, how, { fixture }) {
     .join("\n");
   const oe = how.open_ended;
   const pic = how.principle_in_context;
-  const fmtName = game.pick_count === 1 ? "pick 1 of 8" : `pick ${game.pick_count} of 8`;
+  const lk = how.leak_check;
+  const of = how.other_format;
+  const aligned = game.docs.filter((d) => d.clip_aligned).length;
+  const fmtName = (pc) => `pick ${pc} of 8`;
+  const otherPc = of ? Number(of.format.replace("pick", "")) : null;
+  const otherLine = of
+    ? `<p>Claude also played ${fmtName(otherPc)} on the same options, where random picks catch the guest's point ${pct(of.chance)} of the time. ${models
+        .filter((m) => of[m])
+        .map((m) => `${esc(modelName(m))} caught ${of[m].hits} of ${of[m].n} (${pct0(of[m].rate)})`)
+        .join(" and ")}. The game uses ${fmtName(game.pick_count)}.</p>`
+    : "";
+  const leakLine = lk.sonnet
+    ? `<p>Leak check: shown only the 8 options, without the document, Claude Sonnet picked the guest's point ${lk.sonnet.hits} of ${lk.sonnet.n} times (${pct0(lk.sonnet.rate)}). Random guessing gets ${pct(lk.chance)}. Claude Opus picked it ${lk.opus.hits} of ${lk.opus.n} times (${pct0(lk.opus.rate)}), so a strong reader can spot some guest points from the options alone. That also helps Claude when it plays.</p>`
+    : "";
+  const gain = how.principles_gain_ci95_points
+    ? `${how.principles_gain_points} points (95% range ${signed(how.principles_gain_ci95_points[0])} to ${signed(how.principles_gain_ci95_points[1])})`
+    : `${how.principles_gain_points} points`;
   const title = "Taste: how we measured Claude against the show's guests";
   const body = `<article class="prose">
 <h1>${esc(title)}</h1>
-<p class="lede">Every number on this site comes from files in <a href="${REPO_URL}">the public repo</a>.</p>
+<p class="lede">Every number on this page comes from a file in <a href="${REPO_URL}">the public repo</a>.</p>
 
 <h2>The game</h2>
-<p>Each document is a one-page PM document for a made-up product, written by Claude to contain one problem a guest on the show called out. You see 8 options. One is the guest's point; the other 7 are real problems Claude's critics raised on the same document. The format is <strong>${fmtName}</strong>: picking at random catches the guest's point ${pct(game.chance)} of the time.</p>
-<p>Claude took the same test: the same document, the same 8 options in shuffled order, the same instruction, no other context. ${how.docs_kept} documents were kept${how.docs_dropped ? ` and ${how.docs_dropped} dropped by rules set before Claude played` : ""}.</p>
+<p>Each document is a one-page PM document for a made-up product. Claude wrote it to contain one problem that a guest on the show called out. You see 8 options. One is the guest's point. The other 7 are real problems Claude found when asked to critique the same document. The format is <strong>${fmtName(game.pick_count)}</strong>. Picking at random catches the guest's point ${pct(game.chance)} of the time.</p>
+<p>Claude took the same test: the same document, the same 8 options in shuffled order, the same instruction, no other context. Each model answered each document once. The options were frozen in the repo before Claude played.</p>
 <div class="table-wrap"><table class="results">
 <thead><tr><th>Model</th><th>Exact version</th><th>Caught</th><th>Rate</th><th>95% range</th></tr></thead>
 <tbody>
 ${rows}
 </tbody></table></div>
-<p>Leak check: shown only the 8 options without the document, Claude guessed the guest's point ${pct0(how.leak_check.rate)} of the time, against ${pct(how.leak_check.chance)} by chance.</p>
+${otherLine}
+<p>Documents kept: ${how.docs_kept} of ${how.docs_kept + how.docs_dropped}. ${how.docs_dropped ? `${how.docs_dropped} were dropped` : "None were dropped"}. The drop rules were set before Claude played: a document goes if it has fewer than 7 distinct other problems, or if a blind check finds another option that makes the guest's point and no replacement is left.</p>
+${leakLine}
 
 <h2>The open-ended test</h2>
-<p>Before the game, Claude was asked cold for the 3 biggest problems in each of ${oe.n_docs} documents from ${oe.n_episodes} held-out episodes. Claude Sonnet fully caught the guest's point on ${pct0(oe.sonnet_rate)} of them and Claude Opus on ${pct0(oe.opus_rate)}. On ${oe.neither} of ${oe.n_docs}, neither did.</p>
-<p>With the right guest principle in its context, Claude caught the point on ${pic.hits} of ${pic.n} documents. ${pct0(how.unique_points_rate)} of the held-out guests' points appear nowhere else in the catalogue of principles mined from the show.</p>
+<p>Before the game, Claude was asked cold for the 3 biggest problems in each of ${oe.n_docs} documents from ${oe.n_episodes} held-out episodes. A separate Claude Sonnet call graded each answer against the guest's point. Claude Sonnet fully caught the point on ${pct0(oe.sonnet_rate)} of them and Claude Opus on ${pct0(oe.opus_rate)}. On ${oe.neither} of ${oe.n_docs}, neither did. This earlier run recorded the models only as "sonnet" and "opus", not exact versions.</p>
+<p>With the right principle from the show in its context, Claude caught the point on ${pic.hits} of ${pic.n} documents. ${pct0(how.unique_points_rate)} of the held-out guests' points appear nowhere in the principles mined from the show's other episodes.</p>
 
 <h2>Limits</h2>
 <ul class="limits">
 <li class="limit">The documents were written by Claude to contain one flaw a guest named. They are not real company documents.</li>
-<li class="limit">The open-ended test was graded by Claude. A hand-check of a sample agreed with the grader ${pct0(how.grader_agreement)} of the time.</li>
-<li class="limit">Adding the show's principles raised the overall score by ${how.principles_gain_points} points, which is not statistically significant at ${oe.n_docs} documents. The ${pic.hits} of ${pic.n} is exactly that: ${pic.n} documents.</li>
+<li class="limit">The open-ended test was graded by Claude. A hand-check of ${how.grader_sample ? `${how.grader_sample} grades` : "a sample"} agreed with the grader ${pct0(how.grader_agreement)} of the time.</li>
+<li class="limit">Adding the show's principles raised the open-ended score by ${gain}. That is not statistically significant at ${oe.n_docs} documents. The ${pic.hits} of ${pic.n} is exactly that: ${pic.n} documents.</li>
 <li class="limit">A ${ROUND_SIZE}-document score is a game score, not an assessment of anyone.</li>
 <li class="limit">Guests are quoted, not consulted. Nobody on the show has reviewed or endorsed this.</li>
+<li class="limit">Claude answered each document once. Another run could land a few points higher or lower; the 95% ranges show how much.</li>
+<li class="limit">The clips for ${aligned} of ${n} documents were matched to the video's captions. The rest start at the transcript's time and may start a little early or late.</li>
 </ul>
 
 <h2>Code and data</h2>
-<p>The documents, options, Claude's answers, the grades and the scripts to rerun everything: <a href="${REPO_URL}">${REPO_URL.replace("https://", "")}</a>. Data generated ${esc(game.generated)}.</p>
+<p>The documents, options, Claude's answers, the grades and the scripts: <a href="${REPO_URL}">${REPO_URL.replace("https://", "")}</a>. Data generated ${esc(game.generated)}.</p>
 </article>`;
   return layout({
     path: "/how/",
@@ -184,14 +212,15 @@ function quoteList(quotes) {
 export function painPage(pain, { fixture }) {
   const themes = [...pain.themes].sort((a, b) => a.rank - b.rank);
   const byId = new Map(themes.map((t) => [t.id, t]));
+  const per = (x) => (Math.round(x * 10) / 10).toFixed(1);
   const trendText = (t) =>
-    `${t.trend.direction}: ${pct(t.trend.early_share)} of pains in ${esc(t.trend.early_label)}, ${pct(t.trend.late_share)} in ${esc(t.trend.late_label)}`;
+    `${t.trend.direction}: ${per(t.trend.early_per_100k)} → ${per(t.trend.late_per_100k)} mentions per 100,000 words (${esc(t.trend.early_label)} vs ${esc(t.trend.late_label)})`;
   const themeItems = themes
     .map(
       (t) => `<li class="theme" data-rank="${t.rank}">
 <h3><span class="rank">${t.rank}</span> ${esc(t.name)}</h3>
 <p>${esc(t.definition)}</p>
-<p class="stats">${t.episodes} episodes · ${t.mentions} mentions · intensity ${t.mean_intensity.toFixed(1)} of 5 · ${pct0(t.pct_not_concrete)} get no concrete fix · ${pct0(t.pct_unsolved)} unsolved · ${trendText(t)}</p>
+<p class="stats">${t.episodes} episodes · ${t.mentions} mentions · intensity ${t.mean_intensity.toFixed(1)} of 5 · concrete fix on ${pct0(t.pct_concrete)} · no fix at all on ${pct0(t.pct_unsolved)} · ${trendText(t)}</p>
 <details><summary>What guests said</summary>${quoteList(t.quotes)}</details>
 </li>`,
     )
@@ -209,17 +238,21 @@ ${quoteList(t.quotes)}
   const title = `Taste: the Pain Index. What ${pain.n_episodes} episodes of the show say hurts`;
   const body = `<article class="prose wide">
 <h1>${esc(title)}</h1>
-<p class="lede">${pain.n_pains.toLocaleString("en-US")} pains voiced across ${pain.n_episodes} episodes of ${esc(PODCAST_NAME)}, ${esc(pain.span)}, grouped into ${themes.length} themes.</p>
+<p class="lede">${pain.n_pains.toLocaleString("en-US")} pains described across ${pain.n_episodes} episodes of ${esc(PODCAST_NAME)}, ${esc(pain.span)}, grouped into ${themes.length} themes.</p>
+<p>Claude read every transcript and pulled out each pain someone on the show described. Every quote below was checked word for word against its transcript.</p>
 
 <h2>How the pains shifted</h2>
+<p>Share of all pains in each half-year, by family. ${esc(pain.halves[pain.halves.length - 1])} runs to the last episode in the set.</p>
 ${shiftChart(pain)}
 
 <h2>The ranked themes</h2>
+<p>Intensity is rated 1 to 5 from the speaker's own words. A concrete fix means someone on the show gave a specific way to solve it. Trends compare how often a theme comes up per 100,000 words spoken.</p>
 <ol class="themes">
 ${themeItems}
 </ol>
 
-<h2>Episode ideas: pains the show hasn't answered yet</h2>
+<h2>Episode ideas: pains that rarely get a concrete fix</h2>
+<p>Themes where the show gave a concrete fix on fewer than ${pct0(1 - (pain.idea_threshold ?? 0.7))} of mentions. The ideas are suggestions from this site; the quotes are guests describing the pain.</p>
 <ol class="ideas">
 ${ideas}
 </ol>

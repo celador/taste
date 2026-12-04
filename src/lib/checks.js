@@ -90,12 +90,14 @@ export function checkPain(p) {
     const at = `theme ${t.id}`;
     themeIds.add(t.id);
     for (const k of ["name", "definition"]) if (!isStr(t[k])) err.push(`${at}: ${k} missing`);
-    if (!fams.has(t.family)) err.push(`${at}: family ${t.family} unknown`);
+    if (t.family !== undefined && !fams.has(t.family)) err.push(`${at}: family ${t.family} unknown`);
     if (!Number.isInteger(t.rank) || ranks.has(t.rank)) err.push(`${at}: rank missing or duplicated`);
     ranks.add(t.rank);
     for (const k of ["episodes", "mentions", "mean_intensity"]) if (!isNum(t[k])) err.push(`${at}: ${k} missing`);
     for (const k of ["pct_concrete", "pct_not_concrete", "pct_unsolved"]) if (!isRate(t[k])) err.push(`${at}: ${k} must be 0–1`);
     if (!["rising", "falling", "steady"].includes(t.trend?.direction)) err.push(`${at}: trend.direction missing`);
+    for (const k of ["early_per_100k", "late_per_100k"]) if (!isNum(t.trend?.[k])) err.push(`${at}: trend.${k} missing`);
+    for (const k of ["early_label", "late_label"]) if (!isStr(t.trend?.[k])) err.push(`${at}: trend.${k} missing`);
     const qs = Array.isArray(t.quotes) ? t.quotes : [];
     if (qs.length < 1 || qs.length > 3) err.push(`${at}: needs 1–3 quotes`);
     for (const q of qs) {
@@ -127,10 +129,15 @@ export function checkHow(h) {
     "open_ended.opus_rate": h?.open_ended?.opus_rate,
     unique_points_rate: h?.unique_points_rate,
     grader_agreement: h?.grader_agreement,
-    "leak_check.rate": h?.leak_check?.rate,
+    "leak_check.sonnet.rate": h?.leak_check?.sonnet?.rate,
+    "leak_check.opus.rate": h?.leak_check?.opus?.rate,
     "leak_check.chance": h?.leak_check?.chance,
   };
   for (const [k, v] of Object.entries(need)) if (!isNum(v)) err.push(`how: ${k} missing`);
+  for (const m of ["sonnet", "opus"]) {
+    const l = h?.leak_check?.[m];
+    if (l && !(isNum(l.hits) && isNum(l.n))) err.push(`how: leak_check.${m} needs hits and n`);
+  }
   for (const [k, v] of Object.entries(rates)) if (!isRate(v)) err.push(`how: ${k} must be 0–1`);
   return err;
 }

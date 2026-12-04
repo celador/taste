@@ -1,0 +1,81 @@
+{
+ "generated": "2026-12-04",
+ "open_ended": {
+  "n_docs": 120,
+  "n_episodes": 46,
+  "sonnet_rate": 0.558,
+  "opus_rate": 0.592,
+  "sonnet_ci95": [
+   0.467,
+   0.65
+  ],
+  "opus_ci95": [
+   0.5,
+   0.683
+  ],
+  "neither": 43,
+  "instruction": "You are a senior PM reviewer. List the 3 most important problems with this artifact.",
+  "grading": "A separate Claude Sonnet call saw the guest's point and one critique and answered yes, partial or no. Strict = yes."
+ },
+ "principle_in_context": {
+  "hits": 22,
+  "n": 23
+ },
+ "unique_points_rate": 0.708,
+ "unique_points": {
+  "n": 85,
+  "of": 120
+ },
+ "grader_agreement": 0.9,
+ "grader_sample": 20,
+ "principles_gain_points": 6.7,
+ "principles_gain_ci95_points": [
+  -0.8,
+  14.2
+ ],
+ "principles_gain_significant": false,
+ "docs_kept": 120,
+ "docs_dropped": 0,
+ "drop_rules": [
+  "1: 8 options = guest's point + 7 distinct critic problems not matched to it by the grader; fewer than 7 distinct -> drop",
+  "2: blind overlap check; an other option that makes the guest's point is swapped for a reserve candidate; none left or guest option not recognised -> drop",
+  "3: blind leak check on the options alone (rate vs 1/8)"
+ ],
+ "leak_check": {
+  "chance": 0.125,
+  "rate": 0.108,
+  "sonnet": {
+   "hits": 13,
+   "n": 120,
+   "rate": 0.108
+  },
+  "opus": {
+   "hits": 25,
+   "n": 120,
+   "rate": 0.208
+  }
+ },
+ "other_format": {
+  "format": "pick1",
+  "chance": 0.125,
+  "sonnet": {
+   "hits": 57,
+   "n": 120,
+   "rate": 0.475,
+   "ci95": [
+    0.388,
+    0.564
+   ]
+  },
+  "opus": {
+   "hits": 77,
+   "n": 120,
+   "rate": 0.642,
+   "ci95": [
+    0.553,
+    0.722
+   ]
+  }
+ },
+ "handcheck_kappa": 0.815
+}
