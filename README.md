@@ -33,6 +33,14 @@ players who choose to join the leaderboard, a display name and their answers.
   and the score card say "Daily #N done: 3 of 5. Next daily in 5h 12m". Its share text reads "The
   Taste Game Daily #N" with the squares and the score line, linking to `/daily/`. No server state:
   the answers go to `POST /api/answer` like any other.
+- **Challenge a friend** (every score card): a link like `https://taste.elier.ai/c/163309003bdjan`
+  that packs the round's 5 document ids, the challenger's result on each and, if they joined the
+  leaderboard, their initials into 11 or 14 base-36 characters (`src/lib/challenge.js`). Phones get
+  the share sheet; elsewhere the link is copied. The friend sees "JAN caught 3 of 5. Can you beat
+  them?", plays the same 5 in order, and gets a head-to-head card (You, JAN, Claude Sonnet, Claude
+  Opus, a square per document) with "You beat JAN", "JAN wins" or "Tie", plus their own Challenge a
+  friend link. Nothing is stored; a bad code opens the normal intro. The Worker gives `/c/<code>` its
+  own link preview title ("JAN caught 3 of 5 on The Taste Game. Can you beat them?").
 - [`/leaderboard/`](https://taste.elier.ai/leaderboard/) players ranked by catch rate (guest points
   caught ÷ documents answered, every round counted; on the board after 10 documents), with Claude
   Sonnet and Claude Opus pinned at their results on all 120 documents.
@@ -90,11 +98,11 @@ needs the transcripts, which are not in this repo.
 | `data/episode_ideas.json` | The episode-idea lines on `/pain/` |
 | `data/daily.json` | The daily's fixed order of all 120 document ids (seed 20261208; never regenerate after launch) |
 | `scripts/replay_claude.py` | Replays Claude on the game from `data/export/` |
-| `src/lib/` | Game logic (scoring, round drawing, share text, tally), the daily (`daily.js`: day number, schedule, countdown), the leaderboard (`board.js`: catch rate, order, Claude's rows, names, tokens; `board-html.js`: its rows), data checks, clip times, config (`HOST`) |
+| `src/lib/` | Game logic (scoring, round drawing, share text, tally), the daily (`daily.js`: day number, schedule, countdown), challenge links (`challenge.js`: the code, the verdict), the leaderboard (`board.js`: catch rate, order, Claude's rows, names, tokens; `board-html.js`: its rows), data checks, clip times, config (`HOST`) |
 | `src/client/app.js` | The game in the browser |
 | `src/client/leaderboard.js` | Marks the player's own row on `/leaderboard/` |
 | `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` and the `/leaderboard/` shell |
-| `src/worker.js` | Cloudflare Worker: static assets (the game page also at `/daily/`), `GET /api/counts`, `POST /api/answer`, `POST /api/player`, `GET /api/leaderboard`, and `/leaderboard/` rendered with the board |
+| `src/worker.js` | Cloudflare Worker: static assets (the game page also at `/daily/`, and at `/c/<code>` with the challenge's link preview), `GET /api/counts`, `POST /api/answer`, `POST /api/player`, `GET /api/leaderboard`, and `/leaderboard/` rendered with the board |
 | `migrations/` | D1 schema: `doc_counts` (the live count), `players` and `answers` (the leaderboard) |
 | `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `cls.mjs` (layout shift while fonts load), `screens.mjs`, `og.mjs`, `entry-images.mjs` + `gif-frames.mjs` (stills and GIF frames for posts, never the first document) |
 | `static/fonts/` | Inter and Oswald, self-hosted (SIL Open Font License, licence files beside them); no font or script requests to third parties |
@@ -145,6 +153,8 @@ A Cloudflare Worker serving `dist/` with one D1 table for the live count, on the
 npx wrangler d1 migrations apply taste --remote
 npm run build && npx wrangler deploy
 node scripts/live-check.mjs      # real rounds at 390 and 1280 px, the count, the count endpoint down
+node scripts/live-daily-challenge.mjs  # one daily (390 px), its challenge link played (1440 px), the
+                                       # /c/ link preview, a bad code; 10 answers, never joins the board
 ```
 
 **Live count:** `COUNTS = "on"` in `wrangler.toml`. Set `"off"` and redeploy to stop counting; the

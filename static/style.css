@@ -103,6 +103,9 @@ mark { background: linear-gradient(transparent 17%, var(--yel) 17%, var(--yel) 8
 .daily-done { display: flex; flex-direction: column; justify-content: center; min-height: 46px; margin: 0; padding: 4px 16px; border-radius: 10px; background: var(--green); color: var(--green-ink); font-size: 14px; line-height: 1.3; }
 .dd-a { font-weight: 800; }
 .dd-b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* A challenge link's intro line: "JAN caught 3 of 5. Can you beat them?" */
+.intro-note.ch-line { font-size: 19px; font-weight: 700; color: var(--ink); border-left: 5px solid var(--yel); padding-left: 12px; }
+.ch-line .ini { font-size: 1.15em; color: var(--red-ink); }
 .stat-card { margin: 0; padding: 20px 24px 18px; }
 @media (min-width: 760px) { .stat-card { margin-top: 30px; } }
 .card-kicker { margin: 0 0 14px; font: 800 13px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -227,6 +230,21 @@ mark { background: linear-gradient(transparent 17%, var(--yel) 17%, var(--yel) 8
 .tally li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Under the cards: the secondary actions, ranked (the one primary action is Copy your score). */
 .next-acts { margin-top: 4px; }
+.ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 6px; }
+.ch-note { font-weight: 600; color: var(--green-ink); }
+.ch-url { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+/* Head to head (a challenge's score card): one row per player, one square per document. */
+.score-grid .h2h { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 48px; border-left: 6px solid var(--red); }
+.h2h .h2h-verdict { flex: 0 1 auto; margin: 0 0 6px; font: 700 40px/1.1 var(--head); text-transform: uppercase; letter-spacing: .01em; }
+.h2h-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content max-content; gap: 8px 22px; align-items: center; }
+.h2h-row { display: contents; }
+.h2h-row .wn { font-size: 21px; }
+.h2h-row[data-who="friend"] .wn { color: var(--ink); }
+.h2h-row .wn.ini { letter-spacing: .12em; }
+.sq { display: inline-flex; gap: 5px; }
+.sq i { display: block; width: 22px; height: 22px; border-radius: 4px; background: var(--red); }
+.sq i.h { background: var(--green-node); }
+.h2h-n { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
 .next-acts .more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: 0; }
 .more .daily-slot { min-height: 44px; align-items: center; }
 .more .daily-done { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 0; padding: 7px 12px; font-size: 13.5px; }
@@ -452,6 +470,14 @@ details summary { display: inline-flex; align-items: center; min-height: 40px; c
   .lb-big { font-size: 38px; }
   .lb-as .link-btn { min-height: 44px; }
   .join .btn { flex: 1 1 auto; }
+  .ch-act .btn { flex: 1 1 auto; }
+  .h2h .h2h-verdict { font-size: 28px; }
+  .h2h-rows { gap: 8px 14px; }
+  .h2h-row .wn { font-size: 17px; }
+  .sq { gap: 4px; }
+  .sq i { width: 19px; height: 19px; }
+  .h2h-n { font-size: 14.5px; }
+  .intro-note.ch-line { font-size: 17px; }
   .ini-step { height: 44px; }
   .lb { --lb-grid: 40px minmax(0, 1fr) 50px 64px; }
   .lb-cols span:nth-child(3), .lb-bar { display: none; }

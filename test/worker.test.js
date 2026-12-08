@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import worker, { legacyRedirect, resetCaches } from "../src/worker.js";
 import { sqliteD1 } from "../src/dev/d1-sqlite.js";
 import { MIN_DOCS } from "../src/lib/board.js";
+import { encodeChallenge } from "../src/lib/challenge.js";
 
 const game = JSON.parse(readFileSync(new URL("../fixtures/game.json", import.meta.url)));
 const migrations = readdirSync(new URL("../migrations/", import.meta.url))
@@ -22,13 +23,18 @@ function pk(id, catchIt) {
 }
 
 const TEMPLATE = `<!doctype html><title>lb</title><main><!--LB--><p>Leaderboard unavailable.</p><!--/LB--></main>`;
+const HOME = `<!doctype html><title>The Taste Game: 5 PM docs.</title>
+<meta property="og:url" content="https://taste.elier.ai/">
+<meta property="og:title" content="The Taste Game: 5 PM docs.">
+<meta name="twitter:title" content="The Taste Game: 5 PM docs.">
+<main><h1>Taste</h1><p class="intro-note"><strong>Daily:</strong> the same 5 documents.</p></main>`;
 
 // Minimal ASSETS binding: /data/game.json, / and the /leaderboard/ shell; everything else 404.
 const assets = {
   async fetch(req) {
     const path = new URL(req.url).pathname;
     if (path === "/data/game.json") return Response.json(game);
-    if (path === "/") return new Response("<h1>Taste</h1>", { headers: { "content-type": "text/html" } });
+    if (path === "/") return new Response(HOME, { headers: { "content-type": "text/html" } });
     if (path === "/leaderboard/") return new Response(TEMPLATE, { headers: { "content-type": "text/html" } });
     return new Response("not found", { status: 404 });
   },
@@ -434,6 +440,44 @@ describe("routing", () => {
       const r = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
       expect(r.status).toBe(200);
       expect(await r.text()).toContain("<h1>Taste</h1>");
+    }
+  });
+
+  const meta = (html, attr, name) => new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`).exec(html)?.[1];
+
+  it("/c/<code>: the game page with the challenge in the link preview and the intro line", async () => {
+    const ids = game.docs.slice(0, 5).map((d) => d.id);
+    const code = encodeChallenge({ ids, caught: [true, true, false, true, false], initials: "JAN" });
+    const r = await worker.fetch(new Request(`${ORIGIN}/c/${code}`), env);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toMatch(/text\/html/);
+    const html = await r.text();
+    const t = "JAN caught 3 of 5 on The Taste Game. Can you beat them?";
+    expect(meta(html, "property", "og:title")).toBe(t);
+    expect(meta(html, "name", "twitter:title")).toBe(t);
+    expect(meta(html, "property", "og:url")).toBe(`https://taste.elier.ai/c/${code}`);
+    expect(html).toContain(`<title>${t}</title>`);
+    expect(html).toContain('<p class="intro-note ch-line"><strong class="ini">JAN</strong> caught 3 of 5. Can you beat them?</p>');
+    // Without initials: "A friend".
+    const anon = encodeChallenge({ ids, caught: [false, false, false, false, true] });
+    const html2 = await (await worker.fetch(new Request(`${ORIGIN}/c/${anon}/`), env)).text();
+    expect(meta(html2, "property", "og:title")).toBe("A friend caught 1 of 5 on The Taste Game. Can you beat them?");
+    // HEAD: headers only. Nothing was written anywhere.
+    const h = await worker.fetch(new Request(`${ORIGIN}/c/${code}`, { method: "HEAD" }), env);
+    expect(h.status).toBe(200);
+    expect(await h.text()).toBe("");
+    expect(sql("SELECT COUNT(*) AS n FROM doc_counts")).toEqual([{ n: 0 }]);
+  });
+
+  it("/c/<bad code>: the plain game page, no error", async () => {
+    const ids = game.docs.slice(0, 5).map((d) => d.id);
+    const good = encodeChallenge({ ids, caught: [true, true, false, true, false], initials: "JAN" });
+    for (const bad of ["zzzzzzzzzzz", good.slice(0, 9), `${good}q`, "", "%3Cscript%3E", `${good.slice(0, 11)}xxx`]) {
+      const r = await worker.fetch(new Request(`${ORIGIN}/c/${bad}`), env);
+      expect(r.status, bad).toBe(200);
+      const html = await r.text();
+      expect(meta(html, "property", "og:title"), bad).toBe("The Taste Game: 5 PM docs.");
+      expect(html, bad).toContain('<p class="intro-note"><strong>Daily:</strong>');
     }
   });
 

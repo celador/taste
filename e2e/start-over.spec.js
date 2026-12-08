@@ -52,7 +52,8 @@ test("Start over: a quiet link under Play another round; cancel keeps everything
   await expect(link).toHaveText("Start over");
   await expect(link).toBeVisible();
   expect(await link.evaluate((e) => e.classList.contains("btn"))).toBe(false);
-  await expect(page.locator(".score-card .btn.ghost")).toHaveCount(0);
+  await expect(page.locator(".score-card .btn.ghost")).toHaveCount(1); // Challenge a friend, ranked above it
+  await expect(page.locator(".score-card .btn.ghost")).toHaveAttribute("id", "challenge");
   const again = await page.locator("#again").boundingBox();
   const lb = await link.boundingBox();
   expect(lb.y, "Start over sits below Play another round").toBeGreaterThanOrEqual(again.y + again.height);

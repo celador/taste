@@ -5,12 +5,15 @@
 // answers go to the server, which scores them itself. Any API failure leaves the game as it was.
 // The daily ("Daily #N", /daily/) is a round on the day's 5 documents from data/daily.json (UTC days);
 // state.daily keeps one record per UTC date, so it plays once per day on this device.
-import { MIN_ANSWERS_FOR_PCT, PODCAST_NAME, PODCAST_URL, modelName } from "../lib/config.js";
+// A challenge link (/c/<code>) carries a round's 5 documents, the challenger's result on each and their
+// initials; the friend plays the same 5 in order and the score card compares the two.
+import { MIN_ANSWERS_FOR_PCT, NAME, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, modelName } from "../lib/config.js";
 import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally, roundHits } from "../lib/game.js";
 import { MIN_DOCS, INITIALS_LEN, cleanInitials, newToken, neededText, rankLine, pct } from "../lib/board.js";
 import { revealHeadline, missedLabel, mapRows, viewStep, docRows } from "../lib/reveal.js";
 import { parseClip, formatTime } from "../lib/clip.js";
 import { dayNumber, dayDate, dailyIds, doneText, nextText, dailyShareText, dailyRecord } from "../lib/daily.js";
+import { encodeChallenge, decodeChallenge, challengeUrl, challengeCaught, challengeShareText, verdict } from "../lib/challenge.js";
 
 const KEY = "taste:v1";
 const PKEY = "taste:player"; // { token, initials } once the player has joined the leaderboard
@@ -18,6 +21,12 @@ const app = document.getElementById("app");
 const INTRO = app.innerHTML; // the intro as served, for Start over
 const WANT_DAILY = /^\/daily\/?$/.test(location.pathname); // https://taste.elier.ai/daily/ opens today's daily
 if (WANT_DAILY) history.replaceState(null, "", "/");
+const CH_CODE = /^\/c\/([0-9A-Za-z]+)\/?$/.exec(location.pathname)?.[1] || null;
+// The challenge from the link, until the player starts a round. The Worker already put the challenge
+// line in the page for a valid code, so it can show before the data arrives; the code is checked
+// against the real document ids once the data is in, and a bad one drops back to the normal intro.
+let challenge = CH_CODE && app.querySelector(".intro-note.ch-line") ? decodeChallenge(CH_CODE, { has: () => true }) : null;
+const NOTE = `<strong>Daily:</strong> the same ${ROUND_SIZE} documents for everyone, new at midnight UTC.`;
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const creditLink = `<a href="${PODCAST_URL}" class="credit-link">From ${esc(PODCAST_NAME)}</a>`;
@@ -173,6 +182,26 @@ function decorateIntro() {
   const slot = app.querySelector(".daily-slot");
   const start = document.getElementById("start");
   if (!start) return;
+  if (challenge) {
+    // "JAN caught 3 of 5. Can you beat them?" in the note's place, and the challenge as the primary.
+    const note = app.querySelector(".intro-note");
+    if (note) {
+      note.classList.add("ch-line");
+      note.innerHTML = challengeLineHtml(challenge);
+    }
+    if (slot) {
+      slot.innerHTML = `<button class="btn primary" id="accept" type="button"${game ? "" : " disabled"}>Take the challenge</button>`;
+      slot.hidden = false;
+    }
+    start.className = "btn ghost";
+    start.disabled = !game;
+    return;
+  }
+  const note = app.querySelector(".intro-note.ch-line");
+  if (note) {
+    note.classList.remove("ch-line");
+    note.innerHTML = NOTE;
+  }
   const on = !game || hasDaily();
   if (slot) {
     slot.innerHTML = on ? dailySlot("intro") : "";
@@ -181,6 +210,54 @@ function decorateIntro() {
   const primary = Boolean(slot?.querySelector(".btn.primary"));
   start.className = `btn ${primary ? "ghost" : "primary"}`;
   start.disabled = !game;
+}
+
+const challengeLineHtml = (ch) =>
+  `${ch.initials ? `<strong class="ini">${esc(ch.initials)}</strong>` : "A friend"} caught ${challengeCaught(ch)} of ${ch.ids.length}. Can you beat them?`;
+
+// Take the challenge: the same 5 documents in the same order. Progress, the seen list and the
+// leaderboard work as in any round.
+function acceptChallenge() {
+  const ch = challenge;
+  if (!ch) return;
+  leaveChallengeLink();
+  startRound({ ids: ch.ids, mode: "challenge", extra: { ch: { code: ch.code, caught: ch.caught, initials: ch.initials } } });
+}
+function leaveChallengeLink() {
+  challenge = null;
+  if (location.pathname !== "/") history.replaceState(null, "", "/");
+}
+
+// Challenge a friend from the score card: a link with these 5 documents, this player's result on each
+// and their initials (only if they joined the leaderboard). A phone gets the share sheet; otherwise
+// the link is copied.
+async function challengeFriend(btn) {
+  const r = state.round;
+  const score = scoreRound(r.ids.map((id) => byId.get(id)), r.picks, models);
+  const code = encodeChallenge({ ids: r.ids, caught: score.perDoc.map((p) => p.caught), initials: player?.initials || null });
+  if (!code) return;
+  const url = challengeUrl(code);
+  btn.dataset.link = url;
+  const note = app.querySelector(".ch-note");
+  if (window.matchMedia("(pointer: coarse)").matches && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: NAME, text: challengeShareText(score.player, score.total), url });
+      return;
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    note.textContent = "Link copied";
+  } catch {
+    note.innerHTML = `Copy this link: <span class="ch-url">${esc(url)}</span>`;
+    const range = document.createRange();
+    range.selectNodeContents(note.querySelector(".ch-url"));
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
 }
 
 // The countdown and the day boundary: keep the line current; at UTC midnight the button comes back.
@@ -247,6 +324,7 @@ function startOver() {
     localStorage.removeItem(KEY);
   } catch {}
   state = freshState();
+  leaveChallengeLink();
   lb = null;
   boardReady = null;
   joinOpen = false;
@@ -466,11 +544,15 @@ function scoreCard(r) {
   const me = lb?.ok && player ? lb.board.me : null;
   const extra = me?.rank ? [rankLine(me)] : [];
   const daily = r.mode === "daily";
+  const ch = r.mode === "challenge" && r.ch?.caught?.length === docs.length ? r.ch : null;
   const share = daily ? dailyShareText(score, r.day) : shareText(score, game.tagline, undefined, extra);
+  const label = daily ? `Daily #${r.day}` : ch ? `Challenge from ${ch.initials || "a friend"}` : "Round done";
+  const canChallenge = Boolean(encodeChallenge({ ids: r.ids, caught: score.perDoc.map((p) => p.caught) }));
   return `<section class="score-card">
 <h1 class="step-title score-line">${esc(line.slice(0, cut))} <mark>${esc(line.slice(cut).trim())}</mark></h1>
-<p class="meta"><span>${daily ? `Daily #${r.day}` : "Round done"}</span>${dot}<span>The guest's point, document by document</span></p>
+<p class="meta"><span>${esc(label)}</span>${dot}<span>The guest's point, document by document</span></p>
 <div class="score-grid">
+${ch ? headToHead(score, ch) : ""}
 ${boardSection()}
 <section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
 <section class="card sec share">
@@ -483,10 +565,30 @@ ${watch}
 <ul class="tally">${tallyRows}</ul></section>
 </div>
 <div class="next-acts">
+${canChallenge ? `<div class="ch-act"><button class="btn ghost" id="challenge" type="button">Challenge a friend</button><span class="ch-note" aria-live="polite"></span></div>` : ""}
 <div class="more"><button class="link-btn" id="again" type="button">Play another round</button>${hasDaily() ? `<span class="daily-slot">${dailySlot("card")}</span>` : ""}</div>
 <p class="start-over"><button class="link-btn" id="restart" type="button">Start over</button></p>
 </div>
 </section>`;
+}
+
+// A challenge's score card: You, the challenger, Claude Sonnet and Claude Opus, one square per
+// document, and the verdict.
+function headToHead(score, ch) {
+  const them = ch.caught.filter(Boolean).length;
+  const name = ch.initials || "Friend";
+  const rows = [
+    { k: "you", name: "You", bits: score.perDoc.map((p) => p.caught) },
+    { k: "friend", name, bits: ch.caught, ini: Boolean(ch.initials) },
+    ...models.map((m) => ({ k: m, name: short(m), full: modelName(m), bits: score.perDoc.map((p) => byId.get(p.id).claude[m]?.hit === true) })),
+  ]
+    .map((x) => {
+      const n = x.bits.filter(Boolean).length;
+      const sq = x.bits.map((b) => `<i class="${b ? "h" : "m"}"></i>`).join("");
+      return `<li class="h2h-row" data-who="${x.k}"><span class="wn${x.ini ? " ini" : ""}">${esc(x.name)}</span><span class="sq" aria-hidden="true">${sq}</span><span class="h2h-n">${n} of ${x.bits.length}</span><span class="sr-only">: ${x.bits.map((b, i) => `document ${i + 1} ${b ? "caught" : "missed"}`).join(", ")}</span></li>`;
+    })
+    .join("");
+  return `<section class="card sec h2h" aria-labelledby="h2h-h"><h2 id="h2h-h" class="h2h-verdict"><mark>${esc(verdict(score.player, them, ch.initials))}</mark></h2><ul class="h2h-rows">${rows}</ul></section>`;
 }
 
 // The score card's leaderboard line: rank and catch rate, documents still needed, or the join form.
@@ -756,10 +858,20 @@ app.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t || !game || t.disabled) return;
   if (t.id === "start" || t.id === "again") {
+    leaveChallengeLink();
     startRound();
     return;
   }
+  if (t.id === "accept") {
+    acceptChallenge();
+    return;
+  }
+  if (t.id === "challenge") {
+    challengeFriend(t);
+    return;
+  }
   if (t.id === "daily") {
+    leaveChallengeLink();
     startDaily();
     return;
   }
@@ -803,6 +915,15 @@ async function boot() {
   models = Object.keys(game.models);
   // A saved round that refers to docs no longer in the data is dropped.
   if (state.round && !state.round.ids.every((id) => byId.has(id))) state.round = null;
+  if (CH_CODE) {
+    // A challenge link always shows its intro (even over a round in progress); a bad code doesn't.
+    challenge = decodeChallenge(CH_CODE, byId);
+    if (challenge) {
+      showIntro();
+      return;
+    }
+    leaveChallengeLink();
+  }
   if (state.round && state.round.step !== "done") {
     render();
     return;

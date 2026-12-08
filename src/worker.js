@@ -8,6 +8,7 @@ import {
   MIN_DOCS, ANSWER_GAP_S, TOKEN_RE, answerKey, claudeRows, scorePicks, cleanInitials, hashToken, buildBoard, needed,
 } from "./lib/board.js";
 import { boardHtml, unavailableHtml } from "./lib/board-html.js";
+import { decodeChallenge, challengeTitle, challengeCaught, challengeUrl } from "./lib/challenge.js";
 
 const MAX_ANSWER_BODY = 400;
 const MAX_PLAYER_BODY = 16_000;
@@ -198,6 +199,38 @@ async function postPlayer(request, env, url) {
   }
 }
 
+// ---------- challenge links ----------
+const escHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// /c/<code>: the game page. For a valid code the link preview says who caught how many
+// ("JAN caught 3 of 5 on The Taste Game. Can you beat them?") with the usual image, and the intro's
+// note is already the challenge line. Anything else is the plain game page; the browser shows the
+// normal intro. Nothing is stored: everything comes from the code.
+async function challengePage(request, env, url, code) {
+  const res = await env.ASSETS.fetch(new Request(new URL("/", url), request));
+  if (!res.ok) return res;
+  let html = await res.text();
+  let ch = null;
+  try {
+    ch = decodeChallenge(code, new Set(Object.keys((await loadGame(env, url)).key)));
+  } catch {}
+  if (ch) {
+    const t = escHtml(challengeTitle(ch));
+    const who = ch.initials ? `<strong class="ini">${escHtml(ch.initials)}</strong>` : "A friend";
+    html = html
+      .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+      .replace(/(<meta property="og:title" content=")[^"]*(">)/, `$1${t}$2`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*(">)/, `$1${t}$2`)
+      .replace(/(<meta property="og:url" content=")[^"]*(">)/, `$1${escHtml(challengeUrl(ch.code))}$2`)
+      .replace(/<p class="intro-note">[\s\S]*?<\/p>/, `<p class="intro-note ch-line">${who} caught ${challengeCaught(ch)} of ${ch.ids.length}. Can you beat them?</p>`);
+  }
+  const headers = new Headers(res.headers);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "public, max-age=300");
+  return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
+}
+
 // ---------- the board ----------
 async function qualifiedPlayers(env) {
   const t = now(env);
@@ -288,6 +321,9 @@ export default {
     if (url.pathname === "/leaderboard/" && read) return leaderboardPage(request, env, url);
     // /daily/: the game page; the browser starts today's daily from the path.
     if ((url.pathname === "/daily/" || url.pathname === "/daily") && read) return env.ASSETS.fetch(new Request(new URL("/", url), request));
+    // /c/<code>: a challenge link.
+    const c = /^\/c\/([^/]*)\/?$/.exec(url.pathname);
+    if (c && read) return challengePage(request, env, url, c[1]);
 
     const res = await env.ASSETS.fetch(request);
     if (res.status === 404 && (request.method === "GET" || request.method === "HEAD")) {

@@ -178,7 +178,7 @@ export function howPage(game, how, { fixture }) {
 <h2>The game</h2>
 <p>Each document is a one-page PM document for a made-up product. Claude wrote it to contain one problem that a guest on the show called out. You see 8 options. One is the guest's point. The other 7 are real problems Claude found when asked to critique the same document. The format is <strong>${fmtName(game.pick_count)}</strong>. Picking at random catches the guest's point ${pct(game.chance)} of the time.</p>
 ${firstLine}
-<p class="daily-how">The daily is the same ${ROUND_SIZE} documents for every player, in the same order, and a new set starts at midnight UTC.</p>
+<p class="daily-how">The daily is the same ${ROUND_SIZE} documents for every player, in the same order, and a new set starts at midnight UTC. A challenge link carries only the ${ROUND_SIZE} documents and the challenger's result on each, plus their initials if they joined the leaderboard; nothing else about them, and nothing is stored.</p>
 <p>Claude took the same test: the same document, the same 8 options in shuffled order, the same instruction, no other context. Each model answered each document once. The options were frozen in the repo before Claude played.</p>
 <div class="table-wrap"><table class="results">
 <thead><tr><th>Model</th><th>Exact version</th><th>Caught</th><th>Rate</th><th>95% range</th></tr></thead>
