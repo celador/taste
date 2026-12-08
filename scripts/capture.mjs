@@ -3,7 +3,9 @@
 //   node scripts/capture.mjs --base http://127.0.0.1:4780 --out <dir> [--widths 390,1440] [--schemes light,dark]
 // Screens: intro, read (phones only; wide screens go straight to pick), pick (2 picked), reveal (caught,
 // on the 2nd document so it is never the shared first document), reveal-missed (3rd document), score
-// (with the leaderboard join form), score-ranked (after joining and a second round), leaderboard, how, pain.
+// (with the leaderboard join form), score-ranked (after joining and a second round), score-daily (today's
+// daily), intro-challenge and score-h2h (a friend opens the daily's challenge link and plays it),
+// leaderboard, how, pain.
 // The server needs --gap 0 (two rounds are played in seconds). --seed N adds N sample players first, so
 // the leaderboard has rows around yours, with made-up initials.
 // Headless Chromium only; YouTube is blocked, so the clip thumbnail shows as a dark box.
@@ -70,7 +72,8 @@ try {
       await page.locator("#start:not([disabled])").waitFor();
       await shot("1-intro");
       await page.locator("#start").click();
-      const play = async (i) => {
+      const play = async (i, p = page, miss = i === 2 || (i >= 10 && i % 3 === 0)) => {
+        const page = p;
         const id = await page.locator("#app").getAttribute("data-doc-id");
         const doc = game.docs.find((d) => d.id === id);
         if ((await page.locator("#app").getAttribute("data-step")) === "read") {
@@ -78,7 +81,7 @@ try {
           await page.locator("#to-pick").click();
         }
         const others = doc.options.map((o) => o.id).filter((o) => o !== doc.answer);
-        const picks = i === 2 ? others.slice(0, game.pick_count) : [doc.answer, ...others.slice(0, game.pick_count - 1)];
+        const picks = miss ? others.slice(0, game.pick_count) : [doc.answer, ...others.slice(0, game.pick_count - 1)];
         for (const p of picks.slice(0, -1)) await page.locator(`[data-option-id="${p}"]`).click();
         if (i === 1) {
           await page.evaluate(() => window.scrollTo(0, 0));
@@ -99,7 +102,7 @@ try {
       await shot("5-score");
       // Join the leaderboard, play a second round, see the rank.
       await page.locator("#ini-0").click();
-      await page.keyboard.type("you");
+      await page.keyboard.type("jan");
       await shot("5-score-initials", false);
       await page.locator("#join").click();
       await page.locator(".lb-as").waitFor();
@@ -108,6 +111,39 @@ try {
       await page.locator('#app[data-step="done"]').waitFor();
       await page.locator(".lb-sc.ranked").waitFor();
       await shot("5-score-ranked");
+      // Today's daily, then a friend takes its challenge link on another device.
+      await page.goto(base);
+      await page.locator("#daily:not([disabled])").click();
+      for (let i = 10; i < 15; i++) await play(i);
+      await page.locator('#app[data-step="done"]').waitFor();
+      await shot("5-score-daily");
+      await page.locator("#challenge").click();
+      const link = await page.locator("#challenge").getAttribute("data-link");
+      const fctx = await browser.newContext({
+        viewport: { width, height: phone ? 844 : 900 },
+        deviceScaleFactor: phone ? 3 : 2,
+        isMobile: phone,
+        hasTouch: phone,
+        colorScheme: scheme,
+      });
+      const fpage = await fctx.newPage();
+      if (blockYT) await fpage.route(/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/, (r) => r.abort());
+      await fpage.goto(`${base}${new URL(link).pathname}`);
+      await fpage.locator("#accept:not([disabled])").waitFor();
+      const fshot = async (name) => {
+        if (only && !only.includes(name)) return;
+        await fpage.evaluate(() => document.fonts.ready);
+        await fpage.waitForTimeout(250);
+        const path = `${out}/${name}-${tag}.png`;
+        await fpage.screenshot({ path, fullPage: true });
+        shots.push(path);
+      };
+      await fshot("1-intro-challenge");
+      await fpage.locator("#accept").click();
+      for (let i = 20; i < 25; i++) await play(i, fpage, i === 24);
+      await fpage.locator('#app[data-step="done"]').waitFor();
+      await fshot("5-score-h2h");
+      await fctx.close();
       await page.goto(`${base}/leaderboard/`);
       await page.locator(".lb-row.me").waitFor();
       await shot("8-leaderboard");
