@@ -56,7 +56,9 @@ test("Start over: a quiet link under Play another round; cancel keeps everything
   const again = await page.locator("#again").boundingBox();
   const lb = await link.boundingBox();
   expect(lb.y, "Start over sits below Play another round").toBeGreaterThanOrEqual(again.y + again.height);
-  expect(lb.height).toBeLessThan(again.height);
+  // Last in rank: smaller and quieter than Play another round (itself a text link under Copy your score).
+  const size = (sel) => page.locator(sel).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(await size("#restart")).toBeLessThan(await size("#again"));
   const look = await link.evaluate((e) => {
     const s = getComputedStyle(e);
     return { bg: s.backgroundColor, border: s.borderTopWidth, deco: s.textDecorationLine, size: parseFloat(s.fontSize) };
@@ -87,7 +89,7 @@ test("Start over: a quiet link under Play another round; cancel keeps everything
   await expect(page.locator("#app")).toHaveClass(/\bintro\b/);
   await expect(page.locator("#app")).not.toHaveAttribute("data-step");
   await expect(page.locator("h1")).toHaveText(`5 PM docs. ${game.tagline}`);
-  await expect(page.locator("#start")).toHaveText("Start");
+  await expect(page.locator("#start")).toHaveText("Random round");
   await expect(page.locator("#start")).toBeEnabled();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await saved(page, "taste:v1")).toBeNull();

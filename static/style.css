@@ -93,8 +93,16 @@ mark { background: linear-gradient(transparent 17%, var(--yel) 17%, var(--yel) 8
 /* ---------- intro ---------- */
 .intro-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
 .intro h1 { font-size: 64px; margin-top: 18px; }
-.first-doc { margin: 0 0 18px; font-size: 16px; }
+.intro-note { margin: 0 0 18px; font-size: 16px; }
 .intro .btn { min-width: 220px; }
+/* The intro's two choices: the daily (primary) and a random round. Today's done line takes the daily
+   button's place in a box of the same height, so swapping them moves nothing. */
+.intro-act { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px 14px; }
+.daily-slot { display: flex; min-height: 46px; }
+.daily-slot[hidden] { display: none; }
+.daily-done { display: flex; flex-direction: column; justify-content: center; min-height: 46px; margin: 0; padding: 4px 16px; border-radius: 10px; background: var(--green); color: var(--green-ink); font-size: 14px; line-height: 1.3; }
+.dd-a { font-weight: 800; }
+.dd-b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .stat-card { margin: 0; padding: 20px 24px 18px; }
 @media (min-width: 760px) { .stat-card { margin-top: 30px; } }
 .card-kicker { margin: 0 0 14px; font: 800 13px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -217,7 +225,11 @@ mark { background: linear-gradient(transparent 17%, var(--yel) 17%, var(--yel) 8
 .tally li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); padding: 7px 0; }
 .tally li:last-child { border-bottom: 0; }
 .tally li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
-.score-card > .act { justify-content: flex-start; }
+/* Under the cards: the secondary actions, ranked (the one primary action is Copy your score). */
+.next-acts { margin-top: 4px; }
+.next-acts .more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: 0; }
+.more .daily-slot { min-height: 44px; align-items: center; }
+.more .daily-done { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 0; padding: 7px 12px; font-size: 13.5px; }
 .start-over { margin: 4px 0 0; }
 .start-over .link-btn { color: var(--muted); font-size: 14px; font-weight: 600; }
 .start-over .link-btn:hover { color: var(--ink); }
@@ -396,6 +408,8 @@ details summary { display: inline-flex; align-items: center; min-height: 40px; c
   .meta i { margin: 0 5px; }
   .lede { font-size: 17px; }
   .intro .btn { width: 100%; }
+  .intro-act { flex-direction: column; }
+  .daily-slot > * { flex: 1 1 auto; }
   .doc { padding: 16px 16px 14px; }
   .paper { font-size: 15px; }
   .act-text { font-size: 13px; }

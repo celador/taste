@@ -1,0 +1,24 @@
+{
+  "fixture": true,
+  "start": "2026-12-08",
+  "seed": 20261208,
+  "note": "Daily #N plays order[5(N-1) .. 5(N-1)+4], wrapping. Written once by scripts/daily-order.mjs; do not regenerate after launch.",
+  "order": [
+    "E006",
+    "E005",
+    "E000",
+    "E002",
+    "E003",
+    "E203",
+    "E205",
+    "E204",
+    "E201",
+    "E001",
+    "E004",
+    "E206",
+    "E202",
+    "E207",
+    "E200",
+    "E107"
+  ]
+}

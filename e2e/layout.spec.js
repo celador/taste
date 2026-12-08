@@ -167,11 +167,15 @@ test("score card: the top row and the bottom row split at the same point", async
   }
 });
 
-test("score card ends on one action: Play another round, no second button", async ({ page }) => {
+test("score card has one primary action, Copy your score; Play another round is a text link under the cards", async ({ page }) => {
   await page.route(/\/api\/answer$/, (r) => r.fulfill({ status: 204 }));
   await toScoreCard(page);
+  await expect(page.locator(".score-card .btn.primary:not(#join)")).toHaveCount(1);
+  await expect(page.locator(".score-card .btn.primary:not(#join)")).toHaveText("Copy your score");
   await expect(page.locator("#again")).toBeVisible();
-  await expect(page.locator(".score-card .btn.ghost")).toHaveCount(0);
+  expect(await page.locator("#again").evaluate((e) => e.classList.contains("btn"))).toBe(false);
+  const grid = await page.locator(".score-grid").boundingBox();
+  expect((await page.locator("#again").boundingBox()).y).toBeGreaterThanOrEqual(grid.y + grid.height);
 });
 
 test("on laptops 650 px tall, Lock in is on screen without scrolling once 3 are picked", async ({ page }, info) => {

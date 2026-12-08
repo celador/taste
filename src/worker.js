@@ -284,9 +284,10 @@ export default {
       return json({ error: "not found" }, 404);
     }
 
-    if (url.pathname === "/leaderboard/" && (request.method === "GET" || request.method === "HEAD")) {
-      return leaderboardPage(request, env, url);
-    }
+    const read = request.method === "GET" || request.method === "HEAD";
+    if (url.pathname === "/leaderboard/" && read) return leaderboardPage(request, env, url);
+    // /daily/: the game page; the browser starts today's daily from the path.
+    if ((url.pathname === "/daily/" || url.pathname === "/daily") && read) return env.ASSETS.fetch(new Request(new URL("/", url), request));
 
     const res = await env.ASSETS.fetch(request);
     if (res.status === 404 && (request.method === "GET" || request.method === "HEAD")) {

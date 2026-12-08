@@ -3,16 +3,21 @@
 // Progress lives in localStorage. The count endpoint is optional: any failure hides percentages.
 // The leaderboard is optional too: a player who joins gets a random token (localStorage) and their
 // answers go to the server, which scores them itself. Any API failure leaves the game as it was.
+// The daily ("Daily #N", /daily/) is a round on the day's 5 documents from data/daily.json (UTC days);
+// state.daily keeps one record per UTC date, so it plays once per day on this device.
 import { MIN_ANSWERS_FOR_PCT, PODCAST_NAME, PODCAST_URL, modelName } from "../lib/config.js";
 import { drawRound, shuffle, togglePick, isCaught, scoreRound, scoreLine, shareText, tally, roundHits } from "../lib/game.js";
 import { MIN_DOCS, INITIALS_LEN, cleanInitials, newToken, neededText, rankLine, pct } from "../lib/board.js";
 import { revealHeadline, missedLabel, mapRows, viewStep, docRows } from "../lib/reveal.js";
 import { parseClip, formatTime } from "../lib/clip.js";
+import { dayNumber, dayDate, dailyIds, doneText, nextText, dailyShareText, dailyRecord } from "../lib/daily.js";
 
 const KEY = "taste:v1";
 const PKEY = "taste:player"; // { token, initials } once the player has joined the leaderboard
 const app = document.getElementById("app");
 const INTRO = app.innerHTML; // the intro as served, for Start over
+const WANT_DAILY = /^\/daily\/?$/.test(location.pathname); // https://taste.elier.ai/daily/ opens today's daily
+if (WANT_DAILY) history.replaceState(null, "", "/");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const creditLink = `<a href="${PODCAST_URL}" class="credit-link">From ${esc(PODCAST_NAME)}</a>`;
@@ -33,9 +38,16 @@ let joinOpen = false; // the score card's initials form, for players who already
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.seen) && Array.isArray(s.history)) return { posted: [], rounds: 0, round: null, ...s };
+    if (s && Array.isArray(s.seen) && Array.isArray(s.history)) {
+      const out = { posted: [], rounds: 0, round: null, ...s };
+      if (!out.daily || typeof out.daily !== "object" || Array.isArray(out.daily)) out.daily = {};
+      return out;
+    }
   } catch {}
-  return { seen: [], history: [], rounds: 0, posted: [], round: null };
+  return freshState();
+}
+function freshState() {
+  return { seen: [], history: [], rounds: 0, posted: [], round: null, daily: {} };
 }
 function save() {
   try {
@@ -108,19 +120,79 @@ async function fetchBoard() {
 }
 
 // ---------- flow ----------
-function startRound() {
-  const ids = drawRound({
-    docIds: game.docs.map((d) => d.id),
-    seen: state.seen,
-    firstDoc: game.first_doc,
-    firstRound: state.rounds === 0 && state.history.length === 0,
-  });
+// A random round (unseen documents; a new player's first round opens on game.first_doc), or a round on
+// given ids: the daily. Every kind plays the same way and posts its answers the same way.
+function startRound({ ids = null, mode = "random", extra = {} } = {}) {
+  ids =
+    ids ||
+    drawRound({
+      docIds: game.docs.map((d) => d.id),
+      seen: state.seen,
+      firstDoc: game.first_doc,
+      firstRound: state.rounds === 0 && state.history.length === 0,
+    });
   const order = {};
   for (const id of ids) order[id] = shuffle(byId.get(id).options.map((o) => o.id));
-  state.round = { ids, idx: 0, step: "read", picks: {}, order };
+  state.round = { ids, idx: 0, step: "read", picks: {}, order, mode, ...extra };
   save();
   render();
 }
+
+// ---------- the daily ----------
+const hasDaily = () => Boolean(game?.daily?.order?.length);
+const todayRecord = (now = Date.now()) => state.daily[dayDate(dayNumber(now))] || null;
+
+// Today's 5, in the order everyone gets them. The first-document rule doesn't apply here.
+function startDaily() {
+  const n = dayNumber();
+  if (!hasDaily() || todayRecord()) {
+    showIntro();
+    return;
+  }
+  startRound({ ids: dailyIds(game.daily.order, n), mode: "daily", extra: { day: n, date: dayDate(n) } });
+}
+
+// The daily's slot: its button, or "Daily #N done: 3 of 5. Next daily in 5h 12m".
+// where: "intro" (the primary button) or "card" (a text link on the score card).
+let shownDay = 0;
+function dailySlot(where) {
+  const n = dayNumber();
+  shownDay = n;
+  const rec = todayRecord();
+  if (rec) {
+    return `<span class="daily-done"><span class="dd-a">${esc(doneText(n, rec))}</span> <span class="dd-b">${esc(nextText())}</span></span>`;
+  }
+  const cls = where === "intro" ? "btn primary" : "link-btn";
+  return `<button class="${cls}" id="daily" type="button"${where === "intro" && !game ? " disabled" : ""}>Play today's 5 (Daily #<span class="dn">${n}</span>)</button>`;
+}
+
+// The intro's two choices: the daily (primary) and a random round. Once today's daily is done, its
+// line takes the button's place and Random round becomes the primary button. Runs before the game
+// data arrives too (it needs only the date and this device's record), so nothing moves later.
+function decorateIntro() {
+  const slot = app.querySelector(".daily-slot");
+  const start = document.getElementById("start");
+  if (!start) return;
+  const on = !game || hasDaily();
+  if (slot) {
+    slot.innerHTML = on ? dailySlot("intro") : "";
+    slot.hidden = !on;
+  }
+  const primary = Boolean(slot?.querySelector(".btn.primary"));
+  start.className = `btn ${primary ? "ghost" : "primary"}`;
+  start.disabled = !game;
+}
+
+// The countdown and the day boundary: keep the line current; at UTC midnight the button comes back.
+function tickDaily() {
+  if (dayNumber() !== shownDay) {
+    if (!app.dataset.step) decorateIntro();
+    else if (app.dataset.step === "done") for (const s of app.querySelectorAll(".daily-slot")) s.innerHTML = dailySlot("card");
+    return;
+  }
+  for (const el of app.querySelectorAll(".dd-b")) el.textContent = nextText();
+}
+setInterval(tickDaily, 15_000);
 
 function go(step) {
   state.round.step = step;
@@ -155,12 +227,16 @@ async function next() {
     lb = got || { ok: false };
     boardReady = null;
     state.rounds += 1;
+    if (r.mode === "daily" && r.date) {
+      const docs = r.ids.map((id) => byId.get(id));
+      state.daily[r.date] = dailyRecord(r.day, scoreRound(docs, r.picks, models));
+    }
     joinOpen = false;
     go("done");
   }
 }
 
-// Start over: this device's progress goes (rounds, history, seen, posted), back to the intro, so
+// Start over: this device's progress goes (rounds, history, seen, posted, the daily record), back to the intro, so
 // the next round opens on the fixed first document as for a new player. The leaderboard identity
 // (PKEY) stays; the server keeps each player's first answer per document, so a board score can't change.
 const RESTART_ASK =
@@ -170,7 +246,7 @@ function startOver() {
   try {
     localStorage.removeItem(KEY);
   } catch {}
-  state = { seen: [], history: [], rounds: 0, posted: [], round: null };
+  state = freshState();
   lb = null;
   boardReady = null;
   joinOpen = false;
@@ -190,10 +266,7 @@ function showIntro() {
       h.focus({ preventScroll: true });
     }
   }
-  const start = document.getElementById("start");
-  if (state.rounds > 0) start.textContent = "Play another round";
-  start.disabled = false;
-  start.addEventListener("click", startRound);
+  decorateIntro();
 }
 
 // Documents this browser answered with picks it kept: what a join would send for re-scoring.
@@ -392,23 +465,27 @@ function scoreCard(r) {
   const cut = line.indexOf(".") + 1;
   const me = lb?.ok && player ? lb.board.me : null;
   const extra = me?.rank ? [rankLine(me)] : [];
+  const daily = r.mode === "daily";
+  const share = daily ? dailyShareText(score, r.day) : shareText(score, game.tagline, undefined, extra);
   return `<section class="score-card">
 <h1 class="step-title score-line">${esc(line.slice(0, cut))} <mark>${esc(line.slice(cut).trim())}</mark></h1>
-<p class="meta"><span>Round done</span>${dot}<span>The guest's point, document by document</span></p>
+<p class="meta"><span>${daily ? `Daily #${r.day}` : "Round done"}</span>${dot}<span>The guest's point, document by document</span></p>
 <div class="score-grid">
 ${boardSection()}
 <section class="card sec rows-card" aria-label="Document by document"><ol class="doc-rows">${rows}</ol></section>
 <section class="card sec share">
 <h2>Your score, ready to paste</h2>
-<pre id="share-text">${esc(shareText(score, game.tagline, undefined, extra))}</pre>
+<pre id="share-text">${esc(share)}</pre>
 <div class="share-act"><button class="btn primary" id="copy" type="button">Copy your score</button><span class="copied" aria-live="polite"></span></div>
 </section>
 ${watch}
 <section class="card sec"><h2>By document type, all rounds</h2>
 <ul class="tally">${tallyRows}</ul></section>
 </div>
-<div class="act"><button class="btn primary" id="again" type="button">Play another round</button></div>
+<div class="next-acts">
+<div class="more"><button class="link-btn" id="again" type="button">Play another round</button>${hasDaily() ? `<span class="daily-slot">${dailySlot("card")}</span>` : ""}</div>
 <p class="start-over"><button class="link-btn" id="restart" type="button">Start over</button></p>
+</div>
 </section>`;
 }
 
@@ -677,7 +754,16 @@ app.addEventListener("click", (e) => {
     return;
   }
   const t = e.target.closest("button");
-  if (!t || !state.round || !game) return;
+  if (!t || !game || t.disabled) return;
+  if (t.id === "start" || t.id === "again") {
+    startRound();
+    return;
+  }
+  if (t.id === "daily") {
+    startDaily();
+    return;
+  }
+  if (!state.round) return;
   const r = state.round;
   if (t.classList.contains("ini-step")) {
     stepLetter(+t.dataset.slot, +t.dataset.dir);
@@ -693,7 +779,6 @@ app.addEventListener("click", (e) => {
     app.querySelector(`[data-option-id="${t.dataset.optionId}"]`)?.focus({ preventScroll: true });
   } else if (t.id === "lock") lockIn();
   else if (t.id === "next") next();
-  else if (t.id === "again") startRound();
   else if (t.id === "restart") startOver();
   else if (t.id === "copy") copyScore();
   else if (t.id === "rename") {
@@ -722,7 +807,12 @@ async function boot() {
     render();
     return;
   }
+  if (WANT_DAILY && hasDaily() && !todayRecord()) {
+    startDaily();
+    return;
+  }
   showIntro();
 }
 
+decorateIntro(); // before the data loads: the daily's number, or today's done line
 boot();

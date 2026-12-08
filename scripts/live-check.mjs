@@ -146,7 +146,7 @@ results.down = await round({ label: "count down 390", width: 390, countsDown: tr
   const page = await ctx.newPage();
   await page.goto(`${base}/how/`);
   const how = (await page.locator("main").textContent()).replace(/\s+/g, " ");
-  check(/Every player's first round starts with the same document/.test(how), "/how/: first-document disclosure");
+  check(/Every player's first (random )?round starts with the same document/.test(how), "/how/: first-document disclosure");
   check((await page.title()).startsWith("The Taste Game: "), "/how/: title");
   await page.goto(`${base}/pain/`);
   check((await page.title()).startsWith("The Taste Game: "), "/pain/: title");

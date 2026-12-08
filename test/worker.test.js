@@ -429,6 +429,14 @@ describe("routing", () => {
     expect(r.status).toBe(200);
   });
 
+  it("serves the game page at /daily/ and /daily (the browser starts today's daily from the path)", async () => {
+    for (const path of ["/daily/", "/daily"]) {
+      const r = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
+      expect(r.status).toBe(200);
+      expect(await r.text()).toContain("<h1>Taste</h1>");
+    }
+  });
+
   it("sends unknown paths to the game instead of a bare 404", async () => {
     const r = await worker.fetch(new Request(`${ORIGIN}/nope`), env);
     expect(r.status).toBe(302);

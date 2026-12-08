@@ -1,6 +1,6 @@
 // HTML for every page. Pure functions of the data; the build writes their output to dist/.
 import { marked } from "marked";
-import { NAME, SITE_URL, REPO_URL, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, modelName } from "../lib/config.js";
+import { NAME, SITE_URL, REPO_URL, PODCAST_NAME, PODCAST_URL, ROUND_SIZE, DAILY_START, modelName } from "../lib/config.js";
 import { descriptor } from "../lib/game.js";
 import { MIN_DOCS, MIN_ROUNDS } from "../lib/board.js";
 import { unavailableHtml } from "../lib/board-html.js";
@@ -83,7 +83,6 @@ function clipLink(link, label = "Watch") {
 const COLORS = { sonnet: "var(--sonnet)", opus: "var(--opus)" };
 
 export function homePage(game, { fixture }) {
-  const first = game.docs.find((d) => d.id === game.first_doc);
   const title = descriptor(ROUND_SIZE, game.tagline);
   const picks = game.pick_count === 1 ? "the 1 problem" : `the ${game.pick_count} problems`;
   const models = Object.keys(game.models);
@@ -100,8 +99,11 @@ export function homePage(game, { fixture }) {
 <div class="intro-text">
 <h1>${ROUND_SIZE} PM docs. <mark>${esc(game.tagline)}</mark></h1>
 <p class="lede">Read a short PM document, pick ${picks} that matter most, and see whether you caught the one a guest on the show called out. Claude took the same test.</p>
-<p class="first-doc">First up: <strong>${esc(first.kind)}</strong> <span class="muted">(${esc(first.type_label)})</span></p>
-<button class="btn primary" id="start" type="button" disabled>Start</button>
+<p class="intro-note"><strong>Daily:</strong> the same ${ROUND_SIZE} documents for everyone, new at midnight UTC.</p>
+<div class="intro-act">
+<div class="daily-slot"><button class="btn primary" id="daily" type="button" disabled>Play today's ${ROUND_SIZE} (Daily #<span class="dn"></span>)</button></div>
+<button class="btn ghost" id="start" type="button" disabled>Random round</button>
+</div>
 <noscript><p>The game needs JavaScript. <a href="/how/">How we measured</a> works without it.</p></noscript>
 </div>
 <figure class="card stat-card">
@@ -123,7 +125,9 @@ export function homePage(game, { fixture }) {
     description: `Five short PM documents. Pick ${picks} that matter most, then see what a guest on The Growth Podcast said and how Claude did.`,
     body,
     fixture,
-    scripts: '<script type="module" src="/static/client/app.js"></script>',
+    // The daily's number before first paint (UTC days from DAILY_START), so the button never resizes.
+    scripts: `<script>(function(){var e=document.querySelector("#daily .dn");if(e)e.textContent=Math.max(1,Math.floor((Date.now()-${Date.parse(`${DAILY_START}T00:00:00Z`)})/864e5)+1)})()</script>
+<script type="module" src="/static/client/app.js"></script>`,
   });
 }
 
@@ -159,7 +163,7 @@ export function howPage(game, how, { fixture }) {
     : `${how.principles_gain_points} points`;
   const first = game.docs.find((d) => d.id === game.first_doc);
   const firstLine = first
-    ? `<p class="first-disclosure">Every player's first round starts with the same document (${esc(first.kind)}). On it, ${models
+    ? `<p class="first-disclosure">Every player's first random round starts with the same document (${esc(first.kind)}). On it, ${models
         .map((m, i) => `${esc(modelName(m))} ${first.claude[m].hit ? "caught" : "missed"} ${i === 0 ? "the guest's point" : "it"}`)
         .join(" and ")}, so a first-round score against Claude starts from there.</p>`
     : "";
@@ -174,6 +178,7 @@ export function howPage(game, how, { fixture }) {
 <h2>The game</h2>
 <p>Each document is a one-page PM document for a made-up product. Claude wrote it to contain one problem that a guest on the show called out. You see 8 options. One is the guest's point. The other 7 are real problems Claude found when asked to critique the same document. The format is <strong>${fmtName(game.pick_count)}</strong>. Picking at random catches the guest's point ${pct(game.chance)} of the time.</p>
 ${firstLine}
+<p class="daily-how">The daily is the same ${ROUND_SIZE} documents for every player, in the same order, and a new set starts at midnight UTC.</p>
 <p>Claude took the same test: the same document, the same 8 options in shuffled order, the same instruction, no other context. Each model answered each document once. The options were frozen in the repo before Claude played.</p>
 <div class="table-wrap"><table class="results">
 <thead><tr><th>Model</th><th>Exact version</th><th>Caught</th><th>Rate</th><th>95% range</th></tr></thead>

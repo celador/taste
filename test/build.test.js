@@ -54,6 +54,27 @@ describe("dev build from fixtures", () => {
     expect(g.docs[0].body_html).toMatch(/<div class="table-wrap"><table>/);
   });
 
+  it("ships the daily order from daily.json and puts both choices on the intro", () => {
+    const g = JSON.parse(page("data/game.json"));
+    const d = JSON.parse(readFileSync(join(root, "fixtures/daily.json")));
+    expect(g.daily).toEqual({ start: "2026-12-08", order: d.order });
+    const html = page("index.html");
+    expect(html).toMatch(/<button class="btn primary" id="daily" type="button" disabled>Play today's 5 \(Daily #<span class="dn"><\/span>\)<\/button>/);
+    expect(html).toMatch(/<button class="btn ghost" id="start" type="button" disabled>Random round<\/button>/);
+    expect(html).toContain(String(Date.UTC(2026, 11, 8)));
+  });
+
+  it("stops on a daily order that doesn't cover every document", () => {
+    const data = tmp();
+    cpSync(join(root, "fixtures"), data, { recursive: true });
+    const d = JSON.parse(readFileSync(join(data, "daily.json")));
+    d.order = d.order.slice(1);
+    writeFileSync(join(data, "daily.json"), JSON.stringify(d));
+    const r = build(["--data", data, "--mode", "dev", "--out", tmp()]);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/daily: .* is missing from the order/);
+  });
+
   it("shows the fixture banner", () => {
     for (const p of ["index.html", "how/index.html", "pain/index.html"]) expect(page(p)).toMatch(/class="fixture-banner"/);
   });

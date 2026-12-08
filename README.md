@@ -24,8 +24,15 @@ players who choose to join the leaderboard, a display name and their answers.
 - `/` the game: rounds of 5 documents, read → pick → reveal, then a score card with a text score
   you can paste into a comment. A small scoreboard ("Doc 3 of 5 · You 2 · Sonnet 1 · Opus 2") sits
   on every step of a round and counts up on each reveal. At 1000 px and wider the document and the 8 options sit side by
-  side; phones read first, then pick. Every player's first round opens with the same document
+  side; phones read first, then pick. Every player's first random round opens with the same document
   (E009, a PQL definition); `/how/` says how Claude did on it.
+- **Daily #N** (`/daily/` opens straight into it): the same 5 documents for every player each UTC
+  day, from a fixed seeded order checked into `data/daily.json` (`scripts/daily-order.mjs` wrote it
+  once; day N plays positions 5(N-1) to 5(N-1)+4, so 120 documents make a 24-day cycle that uses each
+  once, with E009 last). Daily #1 was 2026-12-08. One daily per day per device; afterwards the intro
+  and the score card say "Daily #N done: 3 of 5. Next daily in 5h 12m". Its share text reads "The
+  Taste Game Daily #N" with the squares and the score line, linking to `/daily/`. No server state:
+  the answers go to `POST /api/answer` like any other.
 - [`/leaderboard/`](https://taste.elier.ai/leaderboard/) players ranked by catch rate (guest points
   caught ÷ documents answered, every round counted; on the board after 10 documents), with Claude
   Sonnet and Claude Opus pinned at their results on all 120 documents.
@@ -81,12 +88,13 @@ needs the transcripts, which are not in this repo.
 | `data/export/` | The benchmark as exported from the analysis. `game.json`: documents, options, answers, quotes, clip links, Claude's picks. `pain.json`, `how.json`. `benchmark/`: `items.jsonl` (documents), `critiques.jsonl` and `grades.jsonl` (open-ended test), `results.json`, `game_options.json` (frozen options and where each came from), `leak_check.json`, `game_runs.jsonl` (every Claude answer in the game), `game_results.json` |
 | `data/game.json`, `data/pain.json`, `data/how.json` | What the site reads, generated from `data/export/` by `scripts/map-export.mjs` (`docs/data-contract.md`) |
 | `data/episode_ideas.json` | The episode-idea lines on `/pain/` |
+| `data/daily.json` | The daily's fixed order of all 120 document ids (seed 20261208; never regenerate after launch) |
 | `scripts/replay_claude.py` | Replays Claude on the game from `data/export/` |
-| `src/lib/` | Game logic (scoring, round drawing, share text, tally), the leaderboard (`board.js`: catch rate, order, Claude's rows, names, tokens; `board-html.js`: its rows), data checks, clip times, config (`HOST`) |
+| `src/lib/` | Game logic (scoring, round drawing, share text, tally), the daily (`daily.js`: day number, schedule, countdown), the leaderboard (`board.js`: catch rate, order, Claude's rows, names, tokens; `board-html.js`: its rows), data checks, clip times, config (`HOST`) |
 | `src/client/app.js` | The game in the browser |
 | `src/client/leaderboard.js` | Marks the player's own row on `/leaderboard/` |
 | `src/build/pages.js` | HTML for `/`, `/how/`, `/pain/` and the `/leaderboard/` shell |
-| `src/worker.js` | Cloudflare Worker: static assets, `GET /api/counts`, `POST /api/answer`, `POST /api/player`, `GET /api/leaderboard`, and `/leaderboard/` rendered with the board |
+| `src/worker.js` | Cloudflare Worker: static assets (the game page also at `/daily/`), `GET /api/counts`, `POST /api/answer`, `POST /api/player`, `GET /api/leaderboard`, and `/leaderboard/` rendered with the board |
 | `migrations/` | D1 schema: `doc_counts` (the live count), `players` and `answers` (the leaderboard) |
 | `scripts/` | `build.mjs`, `serve.mjs` (local server running the real Worker in Node), `live-check.mjs`, `sweep-docs.mjs`, `capture.mjs` (screenshot matrix), `cls.mjs` (layout shift while fonts load), `screens.mjs`, `og.mjs`, `entry-images.mjs` + `gif-frames.mjs` (stills and GIF frames for posts, never the first document) |
 | `static/fonts/` | Inter and Oswald, self-hosted (SIL Open Font License, licence files beside them); no font or script requests to third parties |

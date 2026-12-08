@@ -148,3 +148,21 @@ export function checkProduction(files) {
     .filter(([, data]) => data && data.fixture === true)
     .map(([name]) => `${name} is fixture data ("fixture": true); production builds need real data in data/`);
 }
+
+// The daily order (data/daily.json): every document id exactly once, starting on DAILY_START, and the
+// fixed first document (every new player's first random document) in the last slot, so the first
+// cycle's dailies show it as late as possible (with 120 documents: Daily #24, document 5).
+export function checkDaily(daily, game, start) {
+  if (!daily || !Array.isArray(daily.order)) return ["daily: order missing"];
+  const err = [];
+  if (daily.start !== start) err.push(`daily: start ${daily.start} != DAILY_START ${start}`);
+  const ids = (game?.docs || []).map((d) => d.id);
+  const order = daily.order;
+  if (new Set(order).size !== order.length) err.push("daily: order has a duplicate id");
+  const known = new Set(ids);
+  for (const id of order) if (!known.has(id)) err.push(`daily: ${id} is not a doc`);
+  const inOrder = new Set(order);
+  for (const id of ids) if (!inOrder.has(id)) err.push(`daily: ${id} is missing from the order`);
+  if (game?.first_doc && order.at(-1) !== game.first_doc) err.push(`daily: first_doc ${game.first_doc} must be the last id in the order`);
+  return err;
+}

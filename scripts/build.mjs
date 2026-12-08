@@ -6,7 +6,8 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkGame, checkPain, checkHow, checkProduction } from "../src/lib/checks.js";
+import { checkGame, checkPain, checkHow, checkProduction, checkDaily } from "../src/lib/checks.js";
+import { DAILY_START } from "../src/lib/config.js";
 import { homePage, howPage, painPage, leaderboardPage, docHtml } from "../src/build/pages.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,7 +25,7 @@ function fail(lines) {
 
 if (!["prod", "dev"].includes(mode)) fail([`--mode must be prod or dev, got ${mode}`]);
 const files = {};
-for (const name of ["game.json", "pain.json", "how.json"]) {
+for (const name of ["game.json", "pain.json", "how.json", "daily.json"]) {
   const p = join(dataDir, name);
   if (!existsSync(p)) fail([`${p} is missing`]);
   try {
@@ -38,6 +39,7 @@ const errors = [
   ...checkGame(files["game.json"]),
   ...checkPain(files["pain.json"]),
   ...checkHow(files["how.json"]),
+  ...checkDaily(files["daily.json"], files["game.json"], DAILY_START),
 ];
 if (errors.length) fail(errors);
 
@@ -60,6 +62,7 @@ write("leaderboard/index.html", leaderboardPage(game, opts));
 const shipped = {
   ...game,
   docs: game.docs.map(({ body_md, ...d }) => ({ ...d, body_html: docHtml(body_md) })),
+  daily: { start: files["daily.json"].start, order: files["daily.json"].order },
 };
 write("data/game.json", JSON.stringify(shipped));
 

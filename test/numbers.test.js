@@ -110,7 +110,7 @@ describe("game numbers match the raw Claude runs", () => {
       return `${MODEL_NAMES[m]} ${r.hit ? "caught" : "missed"} ${i === 0 ? "the guest's point" : "it"}`;
     };
     const how = text(page("how/index.html"));
-    expect(how).toContain(`Every player's first round starts with the same document (${d.kind}).`);
+    expect(how).toContain(`Every player's first random round starts with the same document (${d.kind}).`);
     expect(how).toContain(`On it, ${models.map(did).join(" and ")}, so a first-round score against Claude starts from there.`);
   });
 
