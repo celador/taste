@@ -218,6 +218,9 @@ mark { background: linear-gradient(transparent 17%, var(--yel) 17%, var(--yel) 8
 .tally li:last-child { border-bottom: 0; }
 .tally li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 .score-card > .act { justify-content: flex-start; }
+.start-over { margin: 4px 0 0; }
+.start-over .link-btn { color: var(--muted); font-size: 14px; font-weight: 600; }
+.start-over .link-btn:hover { color: var(--ink); }
 
 /* ---------- /how/ and /pain/ ---------- */
 .prose { max-width: 900px; }

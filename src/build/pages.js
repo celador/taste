@@ -187,7 +187,7 @@ ${leakLine}
 
 <section class="card sec" id="leaderboard">
 <h2>Leaderboard</h2>
-<p>Your leaderboard score is your catch rate: the guest's points you caught divided by the documents you answered, across every round you play. Each document counts once, your first answer. You appear on <a href="/leaderboard/">the leaderboard</a> after ${MIN_DOCS} documents (${MIN_ROUNDS} rounds). Ties go to whoever answered more documents, then to whoever got there first. The rows for ${models.map((m) => esc(modelName(m))).join(" and ")} are their results in this game on all ${n} documents. The server scores every answer from your picks.</p>
+<p>Your leaderboard score is your catch rate: the guest's points you caught divided by the documents you answered, across every round you play. Each document counts once, your first answer. You appear on <a href="/leaderboard/">the leaderboard</a> after ${MIN_DOCS} documents (${MIN_ROUNDS} rounds). Ties go to whoever answered more documents, then to whoever got there first. The rows for ${models.map((m) => esc(modelName(m))).join(" and ")} are their results in this game on all ${n} documents. The server scores every answer from your picks. Start over on the score card clears your progress on this device; it doesn't change a leaderboard score.</p>
 <p>Joining is optional: you enter 3 initials, arcade style, and they need not be unique. It stores your initials, your answers (document, picks, whether you caught the point, when) and a fingerprint of a random key kept in your browser. No email, no IP address, no cookies.</p>
 </section>
 </div>

@@ -12,6 +12,7 @@ import { parseClip, formatTime } from "../lib/clip.js";
 const KEY = "taste:v1";
 const PKEY = "taste:player"; // { token, initials } once the player has joined the leaderboard
 const app = document.getElementById("app");
+const INTRO = app.innerHTML; // the intro as served, for Start over
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const creditLink = `<a href="${PODCAST_URL}" class="credit-link">From ${esc(PODCAST_NAME)}</a>`;
@@ -157,6 +158,42 @@ async function next() {
     joinOpen = false;
     go("done");
   }
+}
+
+// Start over: this device's progress goes (rounds, history, seen, posted), back to the intro, so
+// the next round opens on the fixed first document as for a new player. The leaderboard identity
+// (PKEY) stays; the server keeps each player's first answer per document, so a board score can't change.
+const RESTART_ASK =
+  "Start over? This clears your rounds and progress on this device. Your leaderboard score stays as it is.";
+function startOver() {
+  if (!window.confirm(RESTART_ASK)) return;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+  state = { seen: [], history: [], rounds: 0, posted: [], round: null };
+  lb = null;
+  boardReady = null;
+  joinOpen = false;
+  showIntro();
+}
+
+function showIntro() {
+  if (app.dataset.step) {
+    app.className = "screen intro";
+    delete app.dataset.step;
+    delete app.dataset.docId;
+    app.innerHTML = INTRO;
+    window.scrollTo(0, 0);
+    const h = app.querySelector("h1");
+    if (h) {
+      h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  }
+  const start = document.getElementById("start");
+  if (state.rounds > 0) start.textContent = "Play another round";
+  start.disabled = false;
+  start.addEventListener("click", startRound);
 }
 
 // Documents this browser answered with picks it kept: what a join would send for re-scoring.
@@ -371,6 +408,7 @@ ${watch}
 <ul class="tally">${tallyRows}</ul></section>
 </div>
 <div class="act"><button class="btn primary" id="again" type="button">Play another round</button></div>
+<p class="start-over"><button class="link-btn" id="restart" type="button">Start over</button></p>
 </section>`;
 }
 
@@ -656,6 +694,7 @@ app.addEventListener("click", (e) => {
   } else if (t.id === "lock") lockIn();
   else if (t.id === "next") next();
   else if (t.id === "again") startRound();
+  else if (t.id === "restart") startOver();
   else if (t.id === "copy") copyScore();
   else if (t.id === "rename") {
     joinOpen = true;
@@ -683,10 +722,7 @@ async function boot() {
     render();
     return;
   }
-  const start = document.getElementById("start");
-  if (state.rounds > 0) start.textContent = "Play another round";
-  start.disabled = false;
-  start.addEventListener("click", startRound);
+  showIntro();
 }
 
 boot();
